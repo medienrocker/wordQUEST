@@ -13,7 +13,7 @@ BASIS="${WQ_BASIS:-http://127.0.0.1:8199}"
 WURZEL="$(cd "$(dirname "$0")/.." && pwd)"
 ZIELORDNER="$WURZEL/docs/bilder"
 
-ZUSTAENDE="start menue listen quiz falsch ueben adaptiv klasse punktekarte punkte lernstand vokabeln tafel sprache"
+ZUSTAENDE="start menue listen quiz falsch ergebnis ueben einstellungen adaptiv klasse punktekarte punkte lernstand vokabeln tafel sprache"
 
 if [ ! -x "$CHROME" ] && [ ! -f "$CHROME" ]; then
   echo "Chrome nicht gefunden: $CHROME" >&2

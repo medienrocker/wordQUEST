@@ -55,12 +55,14 @@ Die Datei landet als `docs/bilder/app-<zustand>.png`.
 
 | Zustand | Was im Bild steht |
 |---|---|
-| `start` | Startbildschirm mit Kopf, Fortschritt und Reitern |
-| `menue` | alle neun Spiele als Kacheln (breiter aufgenommen) |
+| `start` | Startseite mit Spielfigur, Weg und dem Knopf Weiter lernen |
+| `menue` | die Spielauswahl als Kacheln (breiter aufgenommen) |
 | `listen` | offene Wortlistenauswahl |
 | `quiz` | eine Quizfrage |
 | `falsch` | Rückmeldung nach einer falschen Antwort |
-| `ueben` | Üben und Diagnose, oberer Teil |
+| `ueben` | die Seite Üben |
+| `ergebnis` | Ergebnis einer Runde mit dem Weg |
+| `einstellungen` | die Seite Einstellungen, oberer Teil |
 | `adaptiv` | Hilfe bei schweren Runden und Lesehilfe |
 | `klasse` | Eingabe des Klassencodes |
 | `punktekarte` | die drei Knöpfe zum Zurücksetzen |

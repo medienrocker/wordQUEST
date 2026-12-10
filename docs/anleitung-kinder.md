@@ -33,17 +33,13 @@ Von oben nach unten siehst du das:
 Schaltet die Aussprache an und aus. Wenn er an ist, kannst du dir englische
 Wörter vorlesen lassen.
 
+**Das Zahnrad ⚙️**
+Hier findest du die Einstellungen, zum Beispiel die Lesehilfe und den Code
+für deine Klasse.
+
 **Das Fragezeichen ?**
 Erklärt dir alle Knöpfe und alle Balken. Wenn du etwas nicht verstehst,
 tippe hier.
-
-**Wortlisten**
-Hier stehen die Wörter, die du gerade lernst. Mit **Auswählen** suchst du
-andere aus.
-
-**Lernrichtung**
-**DE → EN** heißt: Du siehst Deutsch und sollst Englisch antworten.
-**EN → DE** ist andersherum. Tippe darauf, um zu wechseln.
 
 **Dein Name**
 Du bekommst einen Namen geschenkt, zum Beispiel "Flinker Fuchs".
@@ -57,15 +53,31 @@ deinen Namen gut findest, tippe einfach auf **Abbrechen**.
 Punkte sammelst du beim Spielen. Die Bestleistung ist dein eigener Rekord.
 Du spielst nur gegen dich selbst, nie gegen andere Kinder.
 
-**Die zwei Balken**
-Der blaue Balken zeigt, wie viele Wörter schon einmal dran waren.
-Der grüne Balken zeigt, wie viele du schon sicher kannst.
+**Deine Wortliste**
+Auf dem Knopf steht, welche Wörter du gerade lernst. Tippe darauf, um andere
+auszusuchen.
+
+**Lernrichtung**
+**DE → EN** heißt: Du siehst Deutsch und sollst Englisch antworten.
+**EN → DE** ist andersherum. Tippe darauf, um zu wechseln.
+
+**Der Weg**
+Dein Tier läuft den Weg entlang. Jeder Punkt auf dem Weg ist eine Etappe,
+das sind zehn Wörter. Nach jeder Runde rückt dein Tier ein Stück vor.
+Bei der Fahne am Ende hast du alle Wörter der Liste einmal gehabt.
+
+**Der grüne Balken**
+Er zeigt, wie viele Wörter du schon sicher kannst.
+
+**Weiter lernen**
+Der große Knopf startet gleich die nächste Runde. Wenn du nicht weißt,
+was du tun sollst: Tippe hier.
 
 ---
 
 ## 3. Deine Wörter aussuchen
 
-Tippe oben auf **Auswählen**.
+Tippe auf den Knopf mit dem Namen deiner Liste.
 
 ![Die Auswahl der Wortlisten](bilder/app-listen.png)
 
@@ -75,11 +87,13 @@ Unten tippst du auf **Fertig**.
 
 Wenn deine Lehrkraft dir einen Code gegeben hat, musst du hier gar nichts
 auswählen. Der Code stellt die Listen von selbst ein.
-Wie das geht, steht in Kapitel 9.
+Wie das geht, steht in Kapitel 10.
 
 ---
 
-## 4. Die neun Spiele
+## 4. Die Spiele
+
+Unter dem großen Knopf kannst du dir selbst ein Spiel aussuchen.
 
 ![Alle Spiele in der Übersicht](bilder/app-menue.png)
 
@@ -98,6 +112,9 @@ Wie das geht, steht in Kapitel 9.
 Manche Spiele erscheinen erst, wenn deine Liste dazu passt.
 **Hören** gibt es nur, wenn dein Gerät Englisch sprechen kann.
 **Lückensatz** gibt es nur, wenn zu den Wörtern Beispielsätze da sind.
+
+Im Spiel siehst du oben links den Knopf **← Start**. Damit kommst du immer
+zurück zur Startseite. Die Zurück-Taste an deinem Handy macht dasselbe.
 
 ---
 
@@ -127,13 +144,20 @@ noch einmal. So lernst du es wirklich.
 
 Tippe auf **Weiter →** für die nächste Frage.
 
+Nach zehn Fragen ist die Runde zu Ende. Dann siehst du, wie weit dein Tier
+auf dem Weg gekommen ist.
+
+![Das Ergebnis einer Runde mit dem Weg](bilder/app-ergebnis.png)
+
+Mit **Nächste Runde** geht es gleich weiter. Mit **Start** hörst du auf.
+
 ---
 
 ## 7. Üben, was schwer ist
 
-Tippe auf **Üben**.
+Tippe auf der Startseite unter "Mehr" auf **Üben**.
 
-![Die Seite Üben und Diagnose](bilder/app-ueben.png)
+![Die Seite Üben](bilder/app-ueben.png)
 
 Oben siehst du drei Zahlen:
 
@@ -148,7 +172,8 @@ Das ist der schnellste Weg, besser zu werden.
 
 ## 8. Wenn es zu schwer oder zu eng wird
 
-Scrolle auf der Seite **Üben** weiter nach unten.
+Tippe auf der Startseite oben auf das **Zahnrad ⚙️**. Dort sind die
+Einstellungen.
 
 ![Hilfe bei schweren Runden und Lesehilfe](bilder/app-adaptiv.png)
 
@@ -166,8 +191,8 @@ Dann stehen die Buchstaben und Zeilen weiter auseinander.
 
 ## 9. Deine Sprache von zu Hause
 
-Sprichst du zu Hause noch eine andere Sprache? Dann stelle sie unter
-**Üben** bei "Sprache von zu Hause" ein.
+Sprichst du zu Hause noch eine andere Sprache? Dann stelle sie in den
+Einstellungen (Zahnrad ⚙️) bei "Sprache von zu Hause" ein.
 
 ![Vokabeln mit türkischer Zusatzsprache](bilder/app-sprache.png)
 
@@ -187,7 +212,7 @@ zum Beispiel **JZT-792**.
 
 So machst du mit:
 
-1. Tippe auf **Üben**.
+1. Tippe auf der Startseite oben auf das **Zahnrad ⚙️**.
 2. Scrolle nach unten zu **Mit deiner Klasse üben**.
 3. Tippe den Code ein.
 4. Tippe auf **Mitmachen**.
@@ -207,7 +232,8 @@ weitermachen? Das geht.
 
 ![Lernstand als QR-Code](bilder/app-lernstand.png)
 
-Gehe auf **Üben** und suche **Lernstand mitnehmen**. Du hast drei Wege:
+Tippe auf das **Zahnrad ⚙️**. Ganz oben steht **Lernstand mitnehmen**.
+Du hast drei Wege:
 
 **Als Datei sichern**
 Speichert eine Datei. Die schickst du dir selbst, zum Beispiel per Mail.
@@ -234,9 +260,10 @@ Diese Tabelle ist zum Lesen.
 
 ## 12. Punkte zurücksetzen
 
-Du willst wieder bei null anfangen? Gehe auf **Üben** und scrolle nach unten.
+Du willst wieder bei null anfangen? Tippe auf das **Zahnrad ⚙️** und scrolle
+nach unten.
 
-![Der Knopf Punkte zurücksetzen](bilder/app-punkte-karte.png)
+![Der Knopf Punkte zurücksetzen](bilder/app-punktekarte.png)
 
 Dort stehen drei Knöpfe, die verschiedene Dinge tun:
 
@@ -276,4 +303,5 @@ auf der Seite aus.
 - Falsch ist nicht schlimm, es hilft beim Lernen.
 - Du spielst gegen dich selbst, nie gegen andere.
 - Alles bleibt auf deinem Gerät.
+- Wenn du nicht weißt, was du tun sollst: **Weiter lernen** tippen.
 - Wenn du etwas nicht verstehst: oben auf das **?** tippen.

@@ -102,11 +102,30 @@ rahmen.addEventListener('load', async () => {
     await schlaf(700);
   }
 
-  if (wunsch === 'ueben' || wunsch === 'adaptiv' || wunsch === 'klasse'
-      || wunsch === 'punkte' || wunsch === 'punktekarte') {
+  if (wunsch === 'ueben') {
     await liste('rooms-floors.json', 9);
     w.openTab('practice');
     await schlaf(500);
+  }
+
+  // Lesehilfe, Klassencode, Lernstand und Zuruecksetzen stehen seit dem
+  // Umbau der Startseite auf der Seite Einstellungen, nicht mehr unter Ueben.
+  if (wunsch === 'einstellungen' || wunsch === 'adaptiv' || wunsch === 'klasse'
+      || wunsch === 'punkte' || wunsch === 'punktekarte') {
+    await liste('rooms-floors.json', 9);
+    w.openTab('einstellungen');
+    await schlaf(500);
+  }
+
+  // Ergebnis einer Runde mit dem Weg. Zwei weitere Woerter gelten als eben
+  // gespielt, damit der Weg im Bild weiter ist als auf der Startseite.
+  if (wunsch === 'ergebnis') {
+    await liste('rooms-floors.json', 9);
+    w.openTab('scramble');
+    await schlaf(500);
+    w.getActiveVocab().slice(9, 11).forEach(v => w.recordCorrect(v._wqId));
+    w.showRoundOverlay({ title: 'Geschafft!', correct: 8, total: 10, done: w.finishRound() });
+    await schlaf(1600);
   }
 
   if (wunsch === 'punkte') {
@@ -117,7 +136,7 @@ rahmen.addEventListener('load', async () => {
 
   if (wunsch === 'lernstand') {
     await liste('rooms-floors.json', 11);
-    w.openTab('practice');
+    w.openTab('einstellungen');
     await schlaf(400);
     const knopf = d.getElementById('lern-qr');
     if (knopf) knopf.click();
@@ -155,6 +174,7 @@ rahmen.addEventListener('load', async () => {
     quiz: 'section-quiz',
     falsch: 'section-quiz',
     ueben: 'section-practice',
+    einstellungen: 'section-einstellungen',
     lernstand: 'lern-qr-feld',
     adaptiv: 'adaptiv-toggle',
     klasse: 'klasse-karte',
@@ -168,7 +188,10 @@ rahmen.addEventListener('load', async () => {
     const ziel = d.getElementById(zielId);
     if (ziel) {
       const kasten = ziel.closest('.card') || ziel;
-      const y = kasten.getBoundingClientRect().top + w.scrollY - 10;
+      // Ausserhalb der Startseite klebt oben die Leiste mit dem Knopf Start.
+      // Ohne den Abstand verdeckt sie die Ueberschrift des Abschnitts.
+      const leiste = d.body.dataset.ansicht === 'start' ? 10 : 74;
+      const y = kasten.getBoundingClientRect().top + w.scrollY - leiste;
       w.scrollTo(0, Math.max(0, y));
     }
   }

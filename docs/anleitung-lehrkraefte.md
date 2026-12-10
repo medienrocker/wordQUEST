@@ -54,7 +54,7 @@ Eine Klasse läuft nach 200 Tagen von selbst aus.
 Schreibe den Code an die Tafel. Die Kinder gehen so vor:
 
 1. wordQUEST öffnen
-2. auf **Üben** tippen
+2. oben auf das **Zahnrad ⚙️** tippen (Einstellungen)
 3. bis **Mit deiner Klasse üben** scrollen
 4. Code eintippen, auf **Mitmachen** tippen
 
@@ -201,7 +201,7 @@ Rückmeldung, falls etwas unklar ist.
   Die Vokabelliste zeigt dann eine dritte Zeile je Wort.
 - **Lernstand mitnehmen.** Vom Schultablet aufs eigene Handy per Datei oder
   QR-Code, ohne Konto und ohne Server.
-- **Lesbarer Auszug für das Elterngespräch.** Unter Üben gibt es
+- **Lesbarer Auszug für das Elterngespräch.** In den Einstellungen gibt es
   **Als Tabelle sichern**. Die Datei öffnet sich in Excel oder Calc und
   nennt je Wort: gesehen, richtig, falsch, Serie, Status und wann es wieder
   dran ist. Das Kind erzeugt sie selbst auf seinem Gerät, es wird nichts
@@ -212,7 +212,7 @@ Rückmeldung, falls etwas unklar ist.
 ## Kurz gesagt
 
 1. Klasse unter `/klasse.php` anlegen, **Link als Lesezeichen sichern**.
-2. Code an die Tafel, Kinder tippen ihn unter **Üben** ein.
+2. Code an die Tafel, Kinder tippen ihn in den **Einstellungen** (Zahnrad) ein.
 3. Übersicht über deinen Link öffnen, Tabelle "Diese Wörter machen Probleme"
    für die nächste Stunde nutzen.
 4. Eigene Listen unter `/einreichen.php` abgeben, auch als Foto.
