@@ -2040,7 +2040,6 @@ async function klasseBeitreten(eingabe) {
     // Die Wortlisten der Klasse übernehmen, darum geht es ja.
     if (Array.isArray(d.listen) && d.listen.length) {
       await loadWordlists(d.listen);
-      renderWordlistPicker();
     }
     klasseHinweis('Du übst jetzt mit ' + d.name + '.');
   } catch {
@@ -2494,6 +2493,10 @@ async function loadWordlists(files) {
 
     localStorage.setItem('wq.selectedLists', JSON.stringify(files));
     localStorage.setItem('wq.lastList', files[0]);
+    // Hier und nicht beim Aufrufer: Ein Klassencode oder ein übernommener
+    // Lernstand lädt Listen am Auswahlfenster vorbei, und der Knopf nannte
+    // dann weiter die alte Auswahl.
+    updateWordlistPickerSummary();
 
     pruneDisabledIds();
     hideError();
@@ -2522,10 +2525,9 @@ function updateWordlistMeta() {
   const meta = document.getElementById('wordlist-meta');
   if (!CURRENT_WORDLIST) { meta.textContent = ''; return; }
   const n = VOCAB.length;
-  const nf = CURRENT_WORDLIST.files ? CURRENT_WORDLIST.files.length : 1;
   // Die Beschreibung steht im Auswahlfenster. Auf der Startseite genügt
   // die Zahl, alles Weitere schob den Spielstart aus dem Bild.
-  meta.textContent = nf === 1 ? `${n} Wörter` : `${n} Wörter aus ${nf} Listen`;
+  meta.textContent = `${n} Wörter`;
 }
 
 function loadSelectedListsFromStorage() {
@@ -2575,7 +2577,10 @@ function updateWordlistPickerSummary() {
   const names = sel.map(f => titleByFile.get(f) || f);
   const gewaehlt = count <= 2 ? names.join(', ') : `${names.slice(0,2).join(', ')} +${count - 2}`;
   summary.textContent = count === 0 ? 'Keine Auswahl' : '';
-  btn.textContent = count === 0 ? '📚 Liste wählen' : `📚 ${gewaehlt}`;
+  // Mehrere Namen passen auf einem Telefon nicht auf den Knopf. Die Zahl
+  // genügt, die Namen stehen im Auswahlfenster und im Vorlesetext.
+  btn.textContent = count === 0 ? '📚 Liste wählen'
+    : count === 1 ? `📚 ${gewaehlt}` : `📚 ${count} Listen`;
   btn.setAttribute('aria-label', count === 0
     ? 'Wortliste wählen'
     : `Wortliste wechseln. Gewählt: ${gewaehlt}, ${count} von ${total} Listen`);

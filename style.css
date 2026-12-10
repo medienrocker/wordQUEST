@@ -3078,6 +3078,9 @@ header p {
 
 .start-karte {
     display: grid;
+    /* minmax(0, …): Ohne die Null richtet sich die Spalte nach dem längsten
+       Listennamen auf dem Knopf, und die Karte ragt rechts aus dem Bild. */
+    grid-template-columns: minmax(0, 1fr);
     gap: 14px;
     padding: 14px 14px 16px;
     background: var(--card);
