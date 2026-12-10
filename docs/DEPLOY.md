@@ -97,6 +97,7 @@ Erwartet: `{"ok":true,"uebernommen":1}` und danach eine Datei `wordquest.sqlite`
 | `archiv/archiv.json` | welche Listen archiviert sind |
 | `archiv/dateien/` | Kopien entfernter Wortlisten |
 | `secret.key` | Schlüssel für die signierten Formularmarken |
+| `pushit.php` | Zugangsdaten für die Benachrichtigung aufs Handy, falls eingerichtet |
 | `php-error.log` | Fehlerprotokoll |
 
 `secret.key` ist der einzige Eintrag, dessen Verlust folgenlos bleibt: Es wird
@@ -156,6 +157,61 @@ Postfachs.
 Prüfen lässt sich das mit einer Testeinreichung über
 `https://wordquest.bildungssprit.de/einreichen.php`. Kommt keine Mail an, steht
 der Grund in `private/php-error.log`.
+
+## Optional: Benachrichtigung aufs Handy über pushIT
+
+Ohne diese Einrichtung verschickt der Server nichts aufs Handy, und das ist
+kein Fehlerfall. Mit ihr kommt bei jeder neuen Einreichung eine Nachricht
+mit dem Knopf "Ansehen und freigeben".
+
+**1. Konto bei pushIT anlegen**, als root auf dem VPS. Ohne `--into`, weil
+PHP unter Plesk nicht aus `/etc` lesen kann:
+
+```bash
+bash /opt/pushit/app/scripts/account.sh add-app wordquest
+```
+
+Das Skript nennt Topic und Server und legt die Werte in
+`/etc/pushit/tokens/app-wordquest.env` ab, ohne den Token anzuzeigen.
+
+**2. Zugangsdaten neben die Datenbank legen**, also außerhalb des Docroots.
+Die Datei wird gelesen und nicht als Shell-Code ausgeführt, der Token
+erscheint dabei nicht auf dem Bildschirm:
+
+```bash
+D=/var/www/vhosts/bildungssprit.de/wordquest.bildungssprit.de
+T=/etc/pushit/tokens/app-wordquest.env
+wert() { grep -m1 "^$1=" "$T" | cut -d= -f2-; }
+( umask 027
+  printf "<?php return ['url' => '%s', 'topic' => '%s', 'token' => '%s'];\n" \
+    "$(wert PUSHIT_URL)" "$(wert PUSHIT_TOPIC)" "$(wert PUSHIT_TOKEN)" > "$D/private/pushit.php" )
+chown bs_vps-user:psaserv "$D/private/pushit.php"
+chmod 640 "$D/private/pushit.php"
+/opt/plesk/php/8.4/bin/php -l "$D/private/pushit.php"
+```
+
+**3. Auf dem Handy das Topic abonnieren.** Der Name steht in der Ausgabe von
+`add-app`, auch `account.sh list` zeigt ihn.
+
+**4. Probe.** Im Admincenter unter **Einladungen**, ganz unten: **Probe aufs
+Handy schicken**. Erwartet: die Meldung "Die Probe ist bei pushIT
+angenommen" und wenige Sekunden später eine Nachricht mit dem Knopf
+"Wortlisten öffnen". Scheitert die Probe, nennt die Seite den Grund:
+
+| Meldung | Ursache |
+|---|---|
+| pushIT ist nicht eingerichtet | `private/pushit.php` fehlt, ist nicht lesbar oder unvollständig |
+| HTTP 401 | Token ungültig oder erneuert, Schritt 2 wiederholen |
+| HTTP 403 | Topic gehört nicht zu diesem Token |
+| curl-Fehler | pushIT nicht erreichbar, oder der PHP fehlt die Erweiterung curl |
+
+Erst wenn die Probe auf dem Handy angekommen ist und der Knopf die
+Wortlisten öffnet, gilt die Einrichtung als erledigt.
+
+**`basis_url` prüfen.** Aus diesem Wert in `api/lib/config.php` entstehen die
+Einmal-Links und der Knopf in der Nachricht. Er steht auf
+`https://wordquest.bildungssprit.de`. Läuft der Auftritt unter einer anderen
+Adresse, gehört die in `config.local.php`.
 
 ## Einmalig: ersten Superadmin anlegen
 
@@ -315,6 +371,31 @@ $h = (Invoke-WebRequest $b -UseBasicParsing).Headers
 
 Erwartet: `private/`, `api/lib/`, `docs/` und `.git/HEAD` jeweils **403 oder 404**,
 `sw.js` und die Startseite **200**, `CSP vorhanden` **True**.
+
+### Nach dem Deploy der Einmal-Links
+
+Einmal den ganzen Weg gehen, sonst gilt die Funktion nicht als ausgerollt:
+
+1. Im Admincenter unter **Einladungen** einen Link für die eigene Adresse
+   ausstellen.
+2. Den Link in einem privaten Fenster öffnen und eine kleine Liste
+   hochladen, mit offener Browserkonsole.
+3. Erwartet: "Angekommen" auf der Seite, die Einladung steht auf "genutzt",
+   die Einreichung liegt unter Wortlisten. Mit pushIT zusätzlich die
+   Nachricht auf dem Handy.
+4. Den Knopf in der Nachricht antippen, anmelden, auf der Freigabeseite
+   **Ablehnen** wählen. Die Probeliste soll nicht in der App landen.
+5. Denselben Link noch einmal öffnen. Erwartet: "Über diesen Link ist schon
+   eine Liste angekommen".
+
+Die neuen Bibliotheken dürfen von außen nicht erreichbar sein:
+
+```bash
+curl -s -o /dev/null -w "%{http_code}\n" https://wordquest.bildungssprit.de/api/lib/einladung.php
+curl -s -o /dev/null -w "%{http_code}\n" https://wordquest.bildungssprit.de/scripts/test-einladungen.php
+```
+
+Erwartet: beide Male **404**.
 
 ### Bei jedem Deploy, der ein Formular betrifft
 

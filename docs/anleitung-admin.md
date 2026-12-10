@@ -123,7 +123,87 @@ Auslieferungsverzeichnis, und auch dann wird vorher eine Kopie abgelegt.
 
 ---
 
-## 4. Eine Liste bearbeiten
+## 4. Einladungen: Einmal-Links für Lehrkräfte
+
+Unter **Einladungen** stellst du einer Lehrkraft einen persönlichen Link
+aus. Über ihn lässt sich **genau eine** Wortliste hochladen. Die Liste
+landet wie jede andere unter **Wortlisten** und erscheint erst nach deiner
+Freigabe in der App.
+
+### Einen Link ausstellen
+
+1. E-Mail-Adresse der Lehrkraft eintragen.
+2. Wer mag, ergänzt eine Notiz, etwa Schule oder Anlass. Sie ist nur für dich.
+3. Gültigkeit wählen: 3, 7, 14 oder 30 Tage. Voreingestellt sind 14.
+4. **Link ausstellen.**
+
+Danach zeigt die Seite den Link und einen Knopf, der dein Mailprogramm mit
+fertigem Text öffnet. Öffnet sich nichts, steht der Text zum Kopieren
+darunter.
+
+**Der Link wird nur dieses eine Mal angezeigt.** Gespeichert ist allein ein
+Prüfwert, aus dem er sich nicht zurückgewinnen lässt. Ist er weg, stellst du
+mit **neu ausstellen** einen frischen aus. Ein noch offener alter Link wird
+dabei von selbst widerrufen.
+
+### Was die Tabelle zeigt
+
+| Spalte | Bedeutung |
+|---|---|
+| **Kennung** | die ersten acht Zeichen des Links, zum Wiedererkennen |
+| **Für** | die Adresse, für die er ausgestellt ist, und deine Notiz |
+| **Stand** | offen, genutzt, abgelaufen, widerrufen oder gesperrt |
+| **Geöffnet** | wie oft der Link aufgerufen wurde |
+
+Eine Öffnung heißt nicht sicher, dass ein Mensch geklickt hat.
+Mailprogramme und Virenscanner rufen Links oft selbst auf. Deshalb
+verbraucht ein Aufruf auch nichts. Verbraucht ist der Link erst, wenn eine
+Liste angenommen wurde.
+
+**Gesperrt** wird ein Link nach zehn Versuchen, die die Prüfung nicht
+bestanden haben. Das schützt den Server und ist kein Vorwurf an die
+Lehrkraft. Unter **Verlauf** steht, woran jeder Versuch gescheitert ist.
+
+### Wenn jemand meldet, der Link funktioniere nicht
+
+Füge den Link unter **Link prüfen** ein. Du siehst, zu welcher Einladung er
+gehört und in welchem Stand sie ist. Die häufigsten Fälle:
+
+| Stand | Was tun |
+|---|---|
+| **kein Treffer** | Der Link ist unvollständig kopiert. Noch einmal schicken lassen oder neu ausstellen. |
+| **genutzt** | Es ist schon eine Liste angekommen. Sie liegt unter Wortlisten. |
+| **abgelaufen, gesperrt, widerrufen** | **neu ausstellen** und den neuen Link schicken. |
+
+### Wer darf einreichen?
+
+Unten auf der Seite steht ein Schalter. In der Grundeinstellung steht die
+Seite "Wortliste einreichen" allen offen, Einmal-Links funktionieren
+zusätzlich. Mit **Nur noch mit Einmal-Link annehmen** bekommen Besuchende
+ohne Link einen Hinweis statt des Formulars. Das ist die Einstellung der
+Wahl, sobald über die offene Seite Unerwünschtes ankommt.
+
+### Benachrichtigung aufs Handy
+
+Ist pushIT eingerichtet, kommt bei jeder neuen Einreichung eine Nachricht
+mit dem Knopf **Ansehen und freigeben**. Er öffnet die Freigabeseite. Dort
+meldest du dich an, siehst alle Wörter und tippst auf **Freigeben** oder
+**Ablehnen**.
+
+Freigegeben wird also nie aus der Nachricht heraus, sondern erst auf der
+Seite, mit der Liste vor Augen. Mit **Probe aufs Handy schicken** prüfst du,
+ob die Verbindung steht. Die Einrichtung steht in `docs/DEPLOY.md`.
+
+### Was gespeichert wird
+
+Adresse, Notiz, Zeitpunkte, Zähler und der Verlauf. Keine IP-Adresse.
+Erledigte Einladungen werden nach 180 Tagen von selbst gelöscht, einzelne
+kannst du vorher mit **löschen** entfernen. Eine darüber eingereichte Liste
+bleibt in jedem Fall erhalten.
+
+---
+
+## 5. Eine Liste bearbeiten
 
 ![Der Listeneditor, oberer Teil](bilder/admin-bearbeiten.png)
 
@@ -166,7 +246,7 @@ haben.
 
 ---
 
-## 5. Bilder
+## 6. Bilder
 
 ![Die Bilderseite](bilder/admin-bilder.png)
 
@@ -196,7 +276,7 @@ fertige Prompts, mit denen sich passende Bilder erzeugen lassen.
 
 ---
 
-## 6. Foto in eine Wortliste verwandeln
+## 7. Foto in eine Wortliste verwandeln
 
 ![Die Fotoseite](bilder/admin-foto.png)
 
@@ -225,11 +305,12 @@ anderen Seiten laufen ohne Skripte.
 
 ---
 
-## 7. Wiederkehrende Aufgaben
+## 8. Wiederkehrende Aufgaben
 
 | Wann | Was |
 |---|---|
 | **Bei jeder Einreichung** | ansehen, dann freigeben oder ablehnen. Abgelehntes bleibt zurückholbar. |
+| **Wenn eine Lehrkraft eine Liste beisteuern möchte** | unter Einladungen einen Einmal-Link ausstellen und per Mail schicken. |
 | **Monatlich** | "Schwierigste Vokabeln" durchgehen. Ein Wort ganz oben hat meist ein inhaltliches Problem, kein Lernproblem. |
 | **Monatlich** | "Ohne Visualisierung" je Liste prüfen. Emoji reicht oft. |
 | **Nach jedem Deploy** | Prüfliste in `docs/DEPLOY.md` abarbeiten. |
@@ -243,7 +324,7 @@ Tabelle unter Üben.
 
 ---
 
-## 8. Wenn etwas nicht stimmt
+## 9. Wenn etwas nicht stimmt
 
 **Eine Liste ist versehentlich weg.**
 Erst im **Archiv** nachsehen, dort steht "zurückholen". War es eine Änderung
@@ -260,6 +341,10 @@ Abschnitt **Abgelehnt** ganz unten auf der Seite Wortlisten, Knopf
 Der Service Worker liefert die Oberfläche aus dem Cache. Wortlisten kommen
 dagegen immer zuerst aus dem Netz. Wenn die Oberfläche alt aussieht, wurde
 beim Deploy die Cache-Version nicht hochgezählt. Siehe `docs/DEPLOY.md`.
+
+**Ein Einmal-Link funktioniert nicht.**
+Unter **Einladungen** den Link bei **Link prüfen** einfügen. Der Stand und
+der Verlauf sagen, woran es liegt.
 
 **Die Anmeldung klappt nicht.**
 Siehe `docs/DEPLOY.md`, Abschnitt "Anmeldung klappt nicht?".

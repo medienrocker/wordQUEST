@@ -411,6 +411,132 @@ WebAssembly, einen Worker aus einem Blob und die Sprachdaten benötigt. Sie
 setzt sie aus PHP, und die `.htaccess` entfernt für genau diese Datei den
 geerbten Header, denn mehrere CSP-Header gelten immer als Schnittmenge.
 
+## Einmal-Links und Freigabe vom Handy
+
+Mit den Einladungen stellt der Betreiber einer Lehrkraft einen persönlichen
+Link aus, über den sich genau eine Liste hochladen lässt. Der Link ist ein
+Schlüssel, und entsprechend ist er gebaut.
+
+**Der Schlüssel ist nicht zu erraten und liegt nicht in der Datenbank.** Er
+besteht aus 32 Zufallsbytes aus `random_bytes`. Gespeichert wird nur sein
+SHA-256, dazu die ersten acht Zeichen als sichtbare Kennung. Wer die
+Datenbank oder eine Sicherung liest, hält damit keinen nutzbaren Link. Folge
+davon: Der Link wird im Admincenter genau einmal angezeigt. Zum
+Nachvollziehen dient **Link prüfen**: Ein eingefügter Link wird gehasht und
+der Einladung zugeordnet.
+
+**Ein Aufruf verbraucht nichts.** Mailprogramme, Virenscanner und
+Messenger-Vorschauen rufen Links ab, bevor ein Mensch sie sieht. Würde schon
+der Aufruf zählen, wäre der Link oft verbraucht, bevor er ankommt. Verbraucht
+wird erst mit einer Liste, die die Prüfung bestanden hat. Ein abgewiesener
+Versuch lässt den Link gültig.
+
+**Verbrauch und Speichern sind eine Transaktion.** Die Bedingung "noch offen
+und nicht abgelaufen" steht im `UPDATE` selbst, die Einreichung wird in
+derselben Transaktion geschrieben. Von zwei gleichzeitigen Absendungen
+gewinnt genau eine, und scheitert das Speichern, ist die Einladung nicht
+verbraucht. Die zweite Absendung sieht statt einer Fehlermeldung den
+Hinweis, dass die Liste angekommen ist. Das fängt auch den Doppelklick ab.
+
+**Drei Wege, einen Link zu beenden:** Er läuft ab (3 bis 30 Tage,
+voreingestellt 14), er lässt sich widerrufen, und er sperrt sich nach zehn
+abgewiesenen Versuchen selbst. Die Sperre ersetzt bei Einladungen die
+Taktbremse je Anschluss. Die wäre hier falsch, weil sich ein ganzes
+Kollegium oft eine Adresse teilt, und unnötig, weil die Berechtigung im Link
+steckt. Ohne Grenze könnte aber, wer einen Link hält, die teure
+Importprüfung beliebig oft anstoßen. Honigtopf und Mindestzeit gelten
+weiter.
+
+**Der Link ist an eine Adresse gebunden, nicht an eine Person.** Wer ihn
+weitergibt, gibt das Hochladen weiter. Das ist hingenommen: Der Schaden ist
+eine Liste in der Warteschlange, und sie ist der Einladung zugeordnet. Eine
+Abfrage der Adresse vor dem Hochladen wäre nur eine Hürde, denn wer die Mail
+hat, kennt auch die Adresse.
+
+**Der Schlüssel steht in der Adresse, und das ist eingegrenzt.** Ein
+Abfrageteil landet im Zugriffsprotokoll des Servers und im Browserverlauf.
+Deshalb: Der Link gilt einmal, die Seite setzt `Referrer-Policy:
+no-referrer`, `Cache-Control: no-store` und `X-Robots-Tag: noindex`, und das
+Formular schickt an die Adresse ohne Abfrageteil, sodass der Schlüssel nach
+dem Absenden nicht mehr in der Adresszeile steht. Ein verbrauchter Schlüssel
+im Protokoll ist wertlos.
+
+**Die Adresse im Link kommt aus der Konfiguration, nie aus der Anfrage.**
+`basis_url` in `config.php` ist fest. Aus dem Host-Kopf abgeleitet, ließe
+sich dem Admincenter ein Link auf einen fremden Server unterschieben.
+
+**Der Kontakt kommt aus der Einladung, nicht aus dem Formular.** Ein
+mitgeschicktes Feld `kontakt` wird bei einem Einmal-Link verworfen. Sonst
+ließe sich die Zuordnung zur eingeladenen Adresse überschreiben.
+
+**Verschickt wird aus dem eigenen Mailprogramm.** Das Admincenter erzeugt
+einen `mailto:`-Link mit fertigem Text. Der Server verschickt keine Mails an
+fremde Adressen, er wird damit weder zum Spamversender noch braucht er dafür
+ein Postfach mit Versandrecht.
+
+**Was gespeichert wird, und wie lange.** Adresse, Notiz, Zeitpunkte, Zähler
+für Öffnungen und abgewiesene Versuche, dazu ein Verlauf mit dem Grund jeder
+Abweisung. Keine IP-Adresse, wie überall in diesem Projekt. Die Adresse
+einer Lehrkraft ist ein personenbezogenes Datum, deshalb werden erledigte
+Einladungen nach 180 Tagen samt Verlauf gelöscht und lassen sich vorher
+einzeln entfernen. Die Seite sagt der Lehrkraft, was gespeichert ist.
+
+**Bei Missbrauch** führt jede Einreichung über die Kennung zur Einladung und
+damit zur Adresse. Mit dem Schalter "Nur noch mit Einmal-Link annehmen"
+schließt sich zusätzlich die offene Seite.
+
+### Der Knopf in der Benachrichtigung gibt nichts frei
+
+Bei einer neuen Einreichung geht über pushIT eine Nachricht aufs Handy, mit
+dem Knopf "Ansehen und freigeben". Drei Bauweisen waren möglich:
+
+| Bauweise | Entscheidung |
+|---|---|
+| Der Knopf gibt direkt frei (ntfy-Aktion `http`) | **Verworfen.** Veröffentlicht würde ohne Anmeldung und ohne einen Blick auf den Inhalt, für Kinder sichtbar. pushIT schließt diese Aktion außerdem selbst aus. |
+| Der Knopf öffnet einen signierten Link, der ohne Anmeldung freigibt | **Verworfen.** Dann läge ein Freigabeschlüssel in jeder Nachricht, und die Regel von pushIT lautet: keine Geheimnisse im Link. |
+| Der Knopf öffnet die Freigabeseite hinter der Anmeldung (Aktion `view`) | **Gewählt.** Im Link steht nur die Nummer der Einreichung. |
+
+Freigegeben wird damit immer angemeldet, per POST mit CSRF-Token und mit der
+ganzen Liste vor Augen. Wer die Nachricht abfängt, landet vor der Anmeldung.
+
+**Die Anmeldung merkt sich das Ziel, aber nur dieses eine.** Nach der
+Anmeldung geht es zur Freigabeseite weiter. Angenommen wird als Ziel
+ausschließlich `freigabe.php?id=<Zahl>`. Ein frei wählbares Ziel wäre eine
+offene Weiterleitung über die echte Anmeldeseite. Geprüft mit fremden
+Adressen, `//`-Adressen, angehängten Parametern und Zeilenumbrüchen.
+
+**In der Nachricht steht keine Adresse der Lehrkraft.** Titel, Umfang, Nummer
+und die Kennung des Links genügen. Eine Nachricht erscheint auf dem
+Sperrbildschirm.
+
+**Zugangsdaten für pushIT liegen außerhalb des Docroots** in
+`private/pushit.php`. Der Token steht nur im Kopf `Authorization`, gesendet
+wird nur an `https://`, und eine Fehlermeldung nennt nur den Status, nie den
+Token. Ein stummer Push-Dienst bricht nichts: Die Einreichung ist vorher
+gespeichert, der Versand hat ein Zeitlimit von sechs Sekunden, und der
+Zähler im Admincenter zeigt die offene Einreichung unabhängig davon.
+
+### Geprüft
+
+Mit `php scripts/test-einladungen.php` (65 Fälle gegen eine Datenbank im
+Arbeitsspeicher) und einmal von Hand gegen den lokalen Server mit echtem
+Browser: ausstellen, als Lehrkraft hochladen, Nachricht an einen lokalen
+Empfänger, Anmeldung mit Rücksprung, Freigabe auf Handybreite. Dabei
+gefunden und behoben:
+
+- Das Aufräumen hätte alle erledigten Einladungen sofort gelöscht statt nach
+  180 Tagen. Ursache: PDO bindet Werte über `execute()` als Text, und SQLite
+  vergleicht einen Ausdruck wie `COALESCE(…)` dann nicht nach Wert, jede Zahl
+  gilt als kleiner als jeder Text. Die Grenze wird jetzt ausdrücklich als
+  Zahl gebunden.
+- Bei gültigem Link erschien zusätzlich die Karte "Dieser Link ist nicht
+  gültig". Aufgefallen erst im Browser, kein Logiktest hätte es gezeigt.
+
+**Nicht lokal belegbar** und deshalb nach dem Deploy auf dem Server zu
+prüfen: der echte Versand über pushIT mit Knopf auf dem Handy, und zwei
+wirklich gleichzeitige Absendungen. Der lokale PHP-Server arbeitet Anfragen
+nacheinander ab.
+
 ## Listeneditor im Admincenter
 
 Der Editor schreibt zum ersten Mal direkt in eine veröffentlichte Liste, also

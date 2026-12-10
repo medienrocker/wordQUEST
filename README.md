@@ -84,6 +84,15 @@ als Einreichung. Erst die Freigabe macht eine Liste in der App sichtbar.
 Vorlagen zum Weiterarbeiten liegen in [`vorlagen/`](vorlagen/), als CSV und als
 JSON. Die öffentliche Seite bietet sie zum Herunterladen an.
 
+**Einmal-Links.** Im Admincenter unter **Einladungen** lässt sich für eine
+E-Mail-Adresse ein persönlicher Link ausstellen, über den genau eine Liste
+hochgeladen werden kann. Auf Wunsch nimmt die Einreichungsseite dann nur noch
+Listen über solche Links an. Bei jeder neuen Einreichung kann über pushIT
+eine Nachricht aufs Handy gehen, deren Knopf die Freigabeseite öffnet.
+Aufbau und Begründung stehen in [docs/SECURITY.md](docs/SECURITY.md), die
+Einrichtung in [docs/DEPLOY.md](docs/DEPLOY.md). Die Logik prüft
+`php scripts/test-einladungen.php`.
+
 **Fotos von Buchseiten** gehen im Admincenter unter **Foto**. Die Texterkennung
 läuft im Browser, das Foto wird nicht hochgeladen. Nach dem Erkennen steht die
 Tabelle zum Korrigieren bereit, erst die bestätigte Fassung wird übernommen.
@@ -205,12 +214,13 @@ und Aufbau stehen in [docs/SECURITY.md](docs/SECURITY.md).
 ## Admincenter
 
 Erreichbar unter `/admin/`, Zugänge richtet der Betreiber über die Kommandozeile
-ein. Vier Bereiche:
+ein. Die Bereiche:
 
 | Bereich | Wofür |
 |---------|-------|
 | **Übersicht** | Anonyme Nutzungszahlen, die Wörter mit den meisten Fehlern, Schalter und Einträge der Ehrentafel |
 | **Wortlisten** | Hochladen, prüfen, Vorschau, freigeben. Abgelehntes bleibt erhalten und lässt sich zurückholen |
+| **Einladungen** | Einmal-Links für Lehrkräfte ausstellen, nachvollziehen und widerrufen. Dazu der Schalter, ob die Einreichungsseite allen offensteht |
 | **Bearbeiten** | Veröffentlichte Listen ändern: Wörter, Emoji, Kategorien, Beispielsätze. Jede Änderung ist über „Frühere Fassungen" umkehrbar |
 | **Foto** | Foto einer Wortschatzseite im Browser erkennen und als Einreichung übernehmen |
 | **Bilder** | Bilder zu Vokabeln hochladen und zuordnen, mit Arbeitsliste "ohne Visualisierung" |

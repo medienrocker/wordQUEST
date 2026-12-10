@@ -156,6 +156,24 @@ nicht erkannt, Lautschrift wird automatisch aussortiert.
 Die Erkennung macht Fehler, das ist normal. Sieh jede Zeile durch, entferne
 falsche und korrigiere den Rest. Erst dann übernehmen.
 
+### Mit einem persönlichen Link
+
+Hast du per Mail einen persönlichen Link bekommen, öffne ihn direkt aus der
+Mail. Er führt auf dieselbe Seite, gilt aber für **genau eine Wortliste**
+und nur bis zu dem Datum, das oben auf der Seite steht.
+
+- Deine E-Mail-Adresse musst du nicht eintragen, sie ist mit dem Link schon
+  bekannt.
+- Wird eine Liste nicht angenommen, etwa weil die Tabelle nicht lesbar war,
+  bleibt der Link gültig. Verbraucht ist er erst, wenn eine Liste angekommen
+  ist.
+- Für eine weitere Liste brauchst du einen neuen Link. Bitte gib deinen Link
+  nicht weiter.
+
+Zeigt die App unter "Eigene Wortliste einreichen" nur einen Hinweis statt
+des Formulars, nimmt die Betreuung zurzeit ausschließlich Listen über
+persönliche Links an.
+
 ### Was danach passiert
 
 Nichts wird sofort sichtbar. Jede Einreichung landet zuerst in einer
