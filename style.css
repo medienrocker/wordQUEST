@@ -1374,16 +1374,19 @@ img.word-visual {
     transform: scale(1.03);
 }
 
+/* Dunkle Schriftfarbe: Das helle Grün erreichte auf der hellgrünen Fläche
+   nur 2,4:1, die richtige Antwort war also ausgerechnet am schlechtesten
+   lesbar. Dasselbe beim Rot darunter. */
 .choice-btn.correct-ans {
     border-color: var(--green);
     background: #e8f5e9;
-    color: var(--green);
+    color: var(--green-dark);
 }
 
 .choice-btn.wrong-ans {
     border-color: var(--red);
     background: #ffebee;
-    color: var(--red);
+    color: var(--red-dark);
 }
 
 .choice-btn:disabled {
@@ -3397,5 +3400,426 @@ header p {
 @media (prefers-reduced-motion: reduce) {
     .menu-card:hover {
         transform: none;
+    }
+}
+
+
+/* ═══════════════════════════════════════════════
+   GESTALTUNG "QUEST" (?design=quest)
+
+   Eigene Handschrift statt Baukasten-Optik: cremefarbenes Papier mit
+   Punktraster wie eine Wanderkarte, dunkle Tinte für Schrift und Kanten,
+   harte Schatten ohne Unschärfe. Karten und Knöpfe sehen aus wie
+   Aufkleber und geben beim Antippen sichtbar nach.
+
+   Farben aus dem bildungssprit-Hausstil: Navy, Cyan, Pink, Gold, Creme.
+   Statt neun bunter Spielfarben gibt es zwei Familien: Cyan für Spiele,
+   in denen man das Wort erkennt, Gold für Spiele, in denen man es schreibt.
+
+   Technisch bewusst billig: keine Unschärfe, keine Verläufe, keine
+   Bilddateien. Das zählt auf einem alten Android-Telefon.
+
+   Die hellen Palettenfarben werden auf lesbare Mitteltöne gelegt, weil sie
+   an über vierzig Stellen als Schriftfarbe dienen. Die kräftigen Flächen
+   kommen aus den eigenen Variablen darunter.
+═══════════════════════════════════════════════ */
+:root[data-design="quest"] {
+    --tinte: #031627;
+    --papier: #fdf4d9;
+    --cyan: #08e0cf;
+    --cyan-hell: #c4f5f0;
+    --pink: #ff4080;
+    --pink-hell: #ffc6d8;
+    --gold: #f6c83b;
+    --gold-hell: #fde9a9;
+    --kante: 2.5px solid var(--tinte);
+    --druck: 4px 4px 0 var(--tinte);
+    --druck-klein: 3px 3px 0 var(--tinte);
+
+    --r-pill: 10px;
+    --r-card: 12px;
+    --r-field: 10px;
+    --r-mini: 6px;
+    --r-bar: 99px;
+
+    --bg: var(--papier);
+    --card: #fffdf6;
+    --text: var(--tinte);
+    --shadow: var(--druck);
+
+    --green: #01807f;
+    --lime: #01807f;
+    --teal: #01807f;
+    --blue: #01807f;
+    --purple: #c81e5a;
+    --red: #c81e5a;
+    --orange: #9a6400;
+    --yellow: #9a6400;
+
+    --green-dark: #01585a;
+    --lime-dark: #01585a;
+    --teal-dark: #01585a;
+    --blue-dark: #031627;
+    --purple-dark: #072e3d;
+    --orange-dark: #072e3d;
+    --red-dark: #b0124a;
+    --yellow-dark: #6b4a00;
+}
+
+:root[data-design="quest"] body {
+    background-color: var(--papier);
+    background-image: radial-gradient(rgba(3, 22, 39, .14) 1.2px, transparent 1.3px);
+    background-size: 18px 18px;
+}
+
+/* ─── Kopf ─── */
+:root[data-design="quest"] header {
+    background: var(--tinte);
+    border-bottom: 4px solid var(--cyan);
+}
+
+:root[data-design="quest"] header h1 {
+    text-shadow: none;
+    letter-spacing: -.01em;
+}
+
+:root[data-design="quest"] .wortmarke-quest {
+    color: var(--cyan);
+}
+
+:root[data-design="quest"] .header-btn {
+    border: 2px solid var(--papier);
+    border-radius: var(--r-pill);
+    background: transparent;
+}
+
+:root[data-design="quest"] .header-btn:hover {
+    background: rgba(255, 255, 255, .14);
+}
+
+/* ─── Karten ─── */
+:root[data-design="quest"] .card,
+:root[data-design="quest"] .start-karte,
+:root[data-design="quest"] .overlay-card,
+:root[data-design="quest"] .wl-panel-surface,
+:root[data-design="quest"] .vocab-card {
+    border: var(--kante);
+    box-shadow: var(--druck);
+}
+
+:root[data-design="quest"] .overlay-card {
+    box-shadow: 6px 6px 0 var(--tinte);
+}
+
+:root[data-design="quest"] .overlay-lines li {
+    background: var(--cyan-hell);
+    border: 2px solid var(--tinte);
+}
+
+:root[data-design="quest"] .overlay-lines li.is-highlight {
+    background: var(--gold);
+}
+
+/* ─── Knöpfe: Aufkleber, die nachgeben ─── */
+:root[data-design="quest"] .btn,
+:root[data-design="quest"] .wl-picker-btn,
+:root[data-design="quest"] .zurueck-btn,
+:root[data-design="quest"] .leiste-ton,
+:root[data-design="quest"] .choice-btn,
+:root[data-design="quest"] .menu-card,
+:root[data-design="quest"] .letter-tile,
+:root[data-design="quest"] .listen-mode-btn {
+    border: var(--kante);
+    box-shadow: var(--druck-klein);
+    transition: transform .08s ease, box-shadow .08s ease, background-color .15s ease;
+}
+
+:root[data-design="quest"] .btn:hover,
+:root[data-design="quest"] .wl-picker-btn:hover,
+:root[data-design="quest"] .choice-btn:hover:not(:disabled),
+:root[data-design="quest"] .menu-card:hover,
+:root[data-design="quest"] .letter-tile:hover:not(.used) {
+    transform: translate(-1px, -1px);
+    box-shadow: 4px 4px 0 var(--tinte);
+}
+
+:root[data-design="quest"] .btn:active,
+:root[data-design="quest"] .wl-picker-btn:active,
+:root[data-design="quest"] .zurueck-btn:active,
+:root[data-design="quest"] .choice-btn:active:not(:disabled),
+:root[data-design="quest"] .menu-card:active,
+:root[data-design="quest"] .letter-tile:active:not(.used) {
+    transform: translate(3px, 3px);
+    box-shadow: 0 0 0 var(--tinte);
+}
+
+:root[data-design="quest"] .btn-green {
+    background: var(--cyan);
+    color: var(--tinte);
+}
+
+:root[data-design="quest"] .btn-grey {
+    background: var(--card);
+    color: var(--tinte);
+}
+
+:root[data-design="quest"] .game-header .next-btn-inline:disabled {
+    box-shadow: none;
+    border-color: #9aa5ae;
+}
+
+:root[data-design="quest"] .zurueck-btn,
+:root[data-design="quest"] .leiste-ton,
+:root[data-design="quest"] .wl-picker-btn {
+    background: var(--card);
+    color: var(--tinte);
+}
+
+/* ─── Startkarte ─── */
+:root[data-design="quest"] .player-badge {
+    background: var(--gold-hell);
+    border: var(--kante);
+    border-radius: var(--r-pill);
+}
+
+:root[data-design="quest"] .player-reroll {
+    border: 2px solid var(--tinte);
+    box-shadow: none;
+    background: var(--card);
+}
+
+:root[data-design="quest"] .score-item span {
+    color: var(--tinte);
+}
+
+:root[data-design="quest"] #direction-bar .dir-group {
+    border: var(--kante);
+    background: var(--card);
+}
+
+:root[data-design="quest"] #direction-bar .dir-btn.active {
+    background: var(--tinte);
+    color: #fff;
+    box-shadow: none;
+}
+
+:root[data-design="quest"] .weiter-btn {
+    background: var(--cyan);
+    color: var(--tinte);
+    box-shadow: 5px 5px 0 var(--tinte);
+}
+
+:root[data-design="quest"] .weiter-btn:hover {
+    box-shadow: 6px 6px 0 var(--tinte);
+}
+
+:root[data-design="quest"] .weiter-btn:active {
+    transform: translate(5px, 5px);
+}
+
+/* ─── Der Weg: gestrichelt wie auf einer Karte ─── */
+:root[data-design="quest"] .weg-spur {
+    height: 6px;
+    bottom: 9px;
+    border-radius: 0;
+    background: repeating-linear-gradient(90deg,
+            rgba(3, 22, 39, .38) 0 9px,
+            transparent 9px 15px);
+}
+
+:root[data-design="quest"] .weg-voll {
+    border-radius: 99px;
+    background: var(--tinte);
+}
+
+:root[data-design="quest"] .weg-punkt {
+    bottom: 3px;
+    width: 18px;
+    height: 18px;
+    margin-left: -9px;
+    border: var(--kante);
+    background: var(--card);
+}
+
+:root[data-design="quest"] .weg-punkt.ist-da {
+    border-color: var(--tinte);
+    background: var(--cyan);
+}
+
+:root[data-design="quest"] .prog-track,
+:root[data-design="quest"] .progress-wrap {
+    height: 14px;
+    border: 2px solid var(--tinte);
+    background: var(--card);
+}
+
+:root[data-design="quest"] .prog-fill-mas,
+:root[data-design="quest"] .progress-bar {
+    background: var(--cyan);
+}
+
+:root[data-design="quest"] .prog-fill-almost {
+    background-color: var(--gold);
+}
+
+/* ─── Spielauswahl: zwei Familien statt neun Farben ─── */
+:root[data-design="quest"] .menu-card {
+    border: var(--kante);
+    box-shadow: var(--druck);
+    background: var(--cyan-hell);
+}
+
+:root[data-design="quest"] .menu-card.c-orange,
+:root[data-design="quest"] .menu-card.c-red {
+    background: var(--gold-hell);
+}
+
+:root[data-design="quest"] .menu-card:hover {
+    box-shadow: 5px 5px 0 var(--tinte);
+}
+
+:root[data-design="quest"] .menu-card:active {
+    transform: translate(4px, 4px);
+}
+
+:root[data-design="quest"] .menu-card p {
+    color: #24384a;
+}
+
+:root[data-design="quest"] .menu-grid-mehr .menu-card {
+    background: var(--card);
+    box-shadow: var(--druck-klein);
+    border: var(--kante);
+}
+
+:root[data-design="quest"] .menu-marke {
+    background: var(--pink);
+    color: var(--tinte);
+    border: 2px solid var(--tinte);
+}
+
+:root[data-design="quest"] .start-titel {
+    color: var(--tinte);
+}
+
+/* ─── Im Spiel ─── */
+:root[data-design="quest"] .spiel-leiste {
+    background: var(--papier);
+    border-bottom: var(--kante);
+}
+
+:root[data-design="quest"] .leiste-punkte {
+    color: var(--tinte);
+}
+
+:root[data-design="quest"] .game-badge {
+    background: var(--tinte);
+    color: #fff;
+}
+
+:root[data-design="quest"] .q-word {
+    background: var(--gold);
+    border: 2px solid var(--tinte);
+}
+
+:root[data-design="quest"] .choice-btn {
+    background: var(--card);
+    color: var(--tinte);
+}
+
+:root[data-design="quest"] .choice-btn:hover:not(:disabled) {
+    background: var(--gold-hell);
+    border-color: var(--tinte);
+}
+
+:root[data-design="quest"] .choice-btn.correct-ans {
+    background: var(--cyan);
+    border-color: var(--tinte);
+    color: var(--tinte);
+}
+
+:root[data-design="quest"] .choice-btn.wrong-ans {
+    background: var(--pink-hell);
+    border-color: var(--tinte);
+    color: var(--tinte);
+}
+
+:root[data-design="quest"] .choice-btn:disabled {
+    box-shadow: none;
+}
+
+:root[data-design="quest"] .letter-tile {
+    background: var(--gold);
+    color: var(--tinte);
+}
+
+:root[data-design="quest"] .letter-tile:hover:not(.used) {
+    background: var(--gold);
+}
+
+:root[data-design="quest"] .letter-tile.used {
+    background: #e4ddc6;
+    color: #8a8672;
+    box-shadow: none;
+}
+
+:root[data-design="quest"] .mem-card {
+    border: var(--kante);
+    background: var(--tinte);
+    box-shadow: var(--druck-klein);
+}
+
+:root[data-design="quest"] .mem-card.flipped,
+:root[data-design="quest"] .mem-card.matched {
+    border: var(--kante);
+    background: var(--card);
+}
+
+:root[data-design="quest"] .mem-card.matched {
+    background: var(--cyan-hell);
+    box-shadow: none;
+}
+
+:root[data-design="quest"] #spelling-input,
+:root[data-design="quest"] #listen-input,
+:root[data-design="quest"] #klasse-code,
+:root[data-design="quest"] #bruecke-wahl,
+:root[data-design="quest"] #wordlist-picker-search {
+    border: var(--kante);
+    background: var(--card);
+    color: var(--tinte);
+}
+
+:root[data-design="quest"] #spelling-input.correct {
+    background: var(--cyan-hell);
+}
+
+:root[data-design="quest"] #spelling-input.wrong {
+    background: var(--pink-hell);
+}
+
+:root[data-design="quest"] #spelling-input.almost {
+    background: var(--gold-hell);
+}
+
+:root[data-design="quest"] .listen-mode-btn.active {
+    background: var(--tinte);
+    color: #fff;
+}
+
+:root[data-design="quest"] .listen-play {
+    border: var(--kante);
+    box-shadow: var(--druck);
+    background: var(--cyan);
+    color: var(--tinte);
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    :root[data-design="quest"] .btn,
+    :root[data-design="quest"] .choice-btn,
+    :root[data-design="quest"] .menu-card,
+    :root[data-design="quest"] .letter-tile {
+        transition: none;
     }
 }

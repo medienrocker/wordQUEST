@@ -38,7 +38,7 @@
 <header>
   <h1>
     <img src="wordQUEST_icon.png" alt="" class="app-logo" width="72" height="72" />
-    <span>wordQUEST</span>
+    <span>word<span class="wortmarke-quest">QUEST</span></span>
   </h1>
   <p>Vokabeln spielend lernen</p>
   <!-- Ton-Schalter. Bleibt verborgen, solange keine englische Stimme
@@ -649,10 +649,12 @@
      ?design=weich     → runde Pillenform, die ursprüngliche Variante
      ?design=brand     → kantiger Hausstil mit 4px
      ?design=standard  → zurück zu 8px
+     ?design=quest     → eigene Gestaltung in den bildungssprit-Farben:
+                         Papier, Tinte, harte Schatten (siehe style.css)
    Die Wahl wird gemerkt, damit sie auch in der installierten App gilt.
-   Nur diese drei Werte sind erlaubt, alles andere wird verworfen. */
+   Nur diese vier Werte sind erlaubt, alles andere wird verworfen. */
 (function initDesign() {
-  const ERLAUBT = ['standard', 'weich', 'brand'];
+  const ERLAUBT = ['standard', 'weich', 'brand', 'quest'];
   let stil = null;
   try {
     const gewaehlt = new URLSearchParams(location.search).get('design');
