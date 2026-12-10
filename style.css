@@ -2930,3 +2930,472 @@ body.overlay-offen {
     color: #6d4c00;
     font-size: 0.92rem;
 }
+
+/* ═══════════════════════════════════════════════
+   ANSICHTEN: STARTSEITE, SPIEL, UNTERSEITE
+
+   Die App kennt drei Ansichten (siehe zeigeTab in index.html). Auf der
+   Startseite steht eine Karte mit allem, was vor dem Spielen zählt. In
+   einem Spiel und auf den Unterseiten bleibt davon nur eine schmale
+   Leiste, damit die Aufgabe den Bildschirm bekommt.
+═══════════════════════════════════════════════ */
+
+/* Nur für Vorleseprogramme: sichtbar weg, im Zugänglichkeitsbaum da. */
+.nur-vorlesen {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+body:not([data-ansicht="start"]) > header,
+body:not([data-ansicht="start"]) > #start-kopf,
+body:not([data-ansicht="start"]) > .credits {
+    display: none;
+}
+
+/* ─── Kopf: eine Zeile statt eines Banners ─── */
+header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    text-align: left;
+}
+
+header h1 {
+    font-size: clamp(1.35rem, 4.6vw, 1.9rem);
+    gap: 10px;
+    margin-right: auto;
+}
+
+header .app-logo {
+    width: 40px;
+    height: 40px;
+}
+
+header p {
+    display: none;
+    margin: 0;
+    font-size: .95rem;
+}
+
+@media (min-width: 700px) {
+    header p {
+        display: block;
+        margin-right: auto;
+    }
+
+    header h1 {
+        margin-right: 0;
+    }
+}
+
+.header-btn {
+    position: static;
+    flex: none;
+}
+
+/* ─── Leiste über Spiel und Unterseite ─── */
+.spiel-leiste {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 12px;
+    background: var(--card);
+    border-bottom: 2px solid #e2ece2;
+}
+
+.zurueck-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 16px 0 12px;
+    border: 2px solid #d5e2d5;
+    border-radius: var(--r-pill);
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Nunito', sans-serif;
+    font-size: 1rem;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.zurueck-btn:hover {
+    border-color: var(--green-dark);
+}
+
+.zurueck-btn:focus-visible,
+.leiste-ton:focus-visible,
+.weiter-btn:focus-visible {
+    outline: 3px solid var(--blue-dark);
+    outline-offset: 2px;
+}
+
+.leiste-rechts {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.leiste-punkte {
+    font-weight: 900;
+    font-size: 1.1rem;
+    color: var(--green-dark);
+}
+
+.leiste-punkte #leiste-punkte {
+    display: inline-block;
+}
+
+.leiste-ton {
+    width: 44px;
+    height: 44px;
+    border: 2px solid #d5e2d5;
+    border-radius: 50%;
+    background: var(--bg);
+    font-size: 1.2rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+/* ─── Startkarte ─── */
+#start-kopf {
+    max-width: 860px;
+    margin: 14px auto 0;
+    padding: 0 16px;
+}
+
+.start-karte {
+    display: grid;
+    gap: 14px;
+    padding: 14px 14px 16px;
+    background: var(--card);
+    border-radius: var(--r-card);
+    box-shadow: var(--shadow);
+}
+
+.start-karte #score-bar,
+.start-karte #wordlist-bar,
+.start-karte #direction-bar,
+.start-karte #progress-strip {
+    padding: 0;
+    background: none;
+    border: 0;
+    box-shadow: none;
+}
+
+.start-karte #score-bar {
+    justify-content: space-between;
+    flex-wrap: nowrap;
+    gap: 10px;
+    font-size: 1rem;
+}
+
+.start-karte .player-badge {
+    min-width: 0;
+}
+
+/* Der Name darf umbrechen. Abgeschnitten ("Cleveres …") erkennt ein Kind
+   sein eigenes Tier nicht wieder. */
+.start-karte .player-name {
+    min-width: 0;
+    line-height: 1.15;
+    white-space: normal;
+}
+
+.start-karte .player-reroll {
+    flex: none;
+}
+
+.score-zahlen {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    flex: none;
+    line-height: 1.2;
+}
+
+.score-best {
+    font-size: .8rem;
+    font-weight: 700;
+    color: #5c5c5c;
+}
+
+.score-best span {
+    font-size: .9rem;
+}
+
+.start-wahl {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+.start-karte #wordlist-bar {
+    flex: 1 1 200px;
+    min-width: 0;
+    justify-content: flex-start;
+    flex-wrap: nowrap;
+    gap: 10px;
+}
+
+.start-karte .wordlist-picker {
+    min-width: 0;
+    flex: 0 1 auto;
+}
+
+.start-karte .wl-picker-btn {
+    max-width: 100%;
+    min-height: 44px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    text-align: left;
+}
+
+.start-karte .wl-picker-btn::after {
+    content: " ▾";
+}
+
+.start-karte #wordlist-picker-summary:empty {
+    display: none;
+}
+
+.start-karte #wordlist-meta {
+    flex: none;
+    margin: 0;
+    white-space: nowrap;
+}
+
+.start-karte #direction-bar {
+    flex: none;
+}
+
+/* ─── Der Weg ─── */
+.weg-kopf {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 2px 10px;
+}
+
+.weg-titel {
+    font-weight: 800;
+    font-size: .95rem;
+}
+
+.weg-rest,
+.weg-text {
+    font-weight: 700;
+    font-size: .85rem;
+    color: #5c5c5c;
+}
+
+.weg {
+    --weg: 0;
+    position: relative;
+    height: 48px;
+    margin: 4px 26px 6px 16px;
+}
+
+.weg-spur {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 8px;
+    height: 8px;
+    border-radius: var(--r-bar);
+    background: #e3ebe3;
+}
+
+.weg-voll {
+    display: block;
+    width: calc(var(--weg) * 100%);
+    height: 100%;
+    border-radius: inherit;
+    background: var(--blue-dark);
+    transition: width .9s cubic-bezier(.34, 1.2, .64, 1);
+}
+
+.weg-punkt {
+    position: absolute;
+    bottom: 4px;
+    width: 16px;
+    height: 16px;
+    margin-left: -8px;
+    border: 3px solid #b9c7b9;
+    border-radius: 50%;
+    background: var(--card);
+}
+
+.weg-punkt.ist-da {
+    border-color: var(--blue-dark);
+    background: var(--blue-dark);
+}
+
+.weg-ziel {
+    position: absolute;
+    right: -26px;
+    bottom: 2px;
+    font-size: 1.4rem;
+    line-height: 1;
+    opacity: .45;
+    filter: grayscale(1);
+}
+
+.weg-ziel.ist-da {
+    opacity: 1;
+    filter: none;
+}
+
+.weg-figur {
+    position: absolute;
+    left: calc(var(--weg) * 100%);
+    bottom: 18px;
+    transform: translateX(-50%);
+    font-size: 1.65rem;
+    line-height: 1;
+    transition: left .9s cubic-bezier(.34, 1.2, .64, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .weg-voll,
+    .weg-figur {
+        transition: none;
+    }
+}
+
+.start-karte .prog-item {
+    margin-top: 4px;
+}
+
+/* Weg im Rundenergebnis */
+.weg-rahmen {
+    margin: 14px 0 18px;
+    text-align: center;
+}
+
+.weg-rahmen .weg {
+    margin-top: 0;
+}
+
+/* ─── Weiter lernen ─── */
+.weiter-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    width: 100%;
+    padding: 14px 20px;
+}
+
+.weiter-haupt {
+    font-size: 1.3rem;
+    font-weight: 900;
+}
+
+.weiter-neben {
+    font-size: .88rem;
+    font-weight: 700;
+}
+
+.weiter-neben:empty {
+    display: none;
+}
+
+/* ─── Spielauswahl: zwei Spalten, damit alles auf einen Blick passt ─── */
+.start-titel {
+    margin: 4px 2px 10px;
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: #4d5a4d;
+}
+
+.menu-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    padding: 0 0 20px;
+}
+
+@media (min-width: 700px) {
+    .menu-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+.menu-card {
+    position: relative;
+    padding: 16px 10px;
+    border-width: 3px;
+}
+
+.menu-card .icon {
+    font-size: 2.2rem;
+    margin-bottom: 6px;
+}
+
+.menu-card h3 {
+    font-size: 1.05rem;
+}
+
+.menu-card p {
+    font-size: .8rem;
+    margin-top: 3px;
+}
+
+.menu-card:focus-visible {
+    outline: 3px solid var(--blue-dark);
+    outline-offset: 2px;
+}
+
+.menu-grid-mehr {
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+}
+
+.menu-grid-mehr .menu-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px;
+    text-align: left;
+    box-shadow: none;
+    border-width: 2px;
+}
+
+.menu-grid-mehr .menu-card .icon {
+    font-size: 1.5rem;
+    margin: 0;
+}
+
+.menu-grid-mehr .menu-card p {
+    display: none;
+}
+
+.menu-marke {
+    position: absolute;
+    top: -9px;
+    right: -6px;
+    padding: 2px 8px;
+    border-radius: var(--r-pill);
+    background: var(--orange-dark);
+    color: #fff;
+    font-size: .75rem;
+    font-weight: 800;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .menu-card:hover {
+        transform: none;
+    }
+}

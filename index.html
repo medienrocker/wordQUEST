@@ -33,7 +33,7 @@
   <link rel="stylesheet" href="style.css">
 
 </head>
-<body>
+<body data-ansicht="start">
 
 <header>
   <h1>
@@ -46,172 +46,197 @@
   <button type="button" id="sound-btn" class="header-btn sound-btn" hidden
           title="Aussprache an- und ausschalten"
           aria-label="Aussprache ausschalten" aria-pressed="true">🔊</button>
+  <button type="button" id="einstellungen-btn" class="header-btn einstellungen-btn"
+          title="Einstellungen: Lesehilfe, Klassencode, Lernstand mitnehmen"
+          aria-label="Einstellungen öffnen">⚙️</button>
   <button type="button" id="help-btn" class="header-btn help-btn"
           title="Hilfe: Was bedeuten die Knöpfe und Balken?"
           aria-label="Hilfe öffnen: Erklärungen zu allen Knöpfen und Anzeigen">?</button>
 </header>
 
-<div id="wordlist-bar">
-  <span class="wordlist-bar-label" id="wordlist-bar-label">📚 Wortlisten:</span>
-  <div class="wordlist-picker" role="group" aria-labelledby="wordlist-bar-label">
-    <button type="button" id="wordlist-picker-btn" class="wl-picker-btn" aria-haspopup="dialog" aria-expanded="false">
-      Listen auswählen…
-    </button>
-    <div id="wordlist-picker-summary" class="wl-picker-summary" aria-live="polite"></div>
+<!-- Leiste über jedem Spiel und jeder Unterseite. Auf der Startseite
+     verborgen. Sie ersetzt die frühere Reiterleiste: Die zeigte dieselben
+     neun Ziele wie die Karten darunter und kostete auf dem Telefon 312 Pixel
+     Höhe über jeder Frage. -->
+<div id="spiel-leiste" class="spiel-leiste" hidden>
+  <button type="button" class="zurueck-btn" id="zurueck-btn" aria-label="Zurück zur Startseite">
+    <span aria-hidden="true">←</span> Start
+  </button>
+  <div class="leiste-rechts">
+    <span class="leiste-punkte" title="Gesammelte Punkte. Es gibt nie Abzüge, nur Zuschläge.">
+      <span aria-hidden="true">⭐</span> <span id="leiste-punkte">0</span><span class="nur-vorlesen"> Punkte</span>
+    </span>
+    <button type="button" id="sound-btn-2" class="leiste-ton sound-btn" hidden
+            title="Aussprache an- und ausschalten"
+            aria-label="Aussprache ausschalten" aria-pressed="true">🔊</button>
   </div>
-  <div id="wordlist-picker-panel" class="wl-panel" role="dialog" aria-modal="true" aria-label="Wortlisten auswählen" hidden>
-    <div class="wl-panel-surface">
-      <div class="wl-panel-head">
-        <div class="wl-panel-title">Wortlisten auswählen</div>
-        <button type="button" class="wl-panel-close" id="wordlist-picker-close" aria-label="Schließen">✕</button>
-      </div>
-      <div class="wl-panel-search">
-        <input type="search" id="wordlist-picker-search" placeholder="Suchen…" autocomplete="off" />
-        <div class="wl-panel-actions">
-          <button type="button" class="btn btn-grey wl-mini-btn" id="wl-select-all">Alle</button>
-          <button type="button" class="btn btn-grey wl-mini-btn" id="wl-select-none">Keine</button>
-        </div>
-      </div>
-      <div id="wordlist-picker-list" class="wl-panel-list" role="listbox" aria-multiselectable="true"></div>
-      <div class="wl-panel-foot">
-        <button type="button" class="btn btn-green" id="wl-apply">Fertig</button>
-      </div>
-    </div>
-  </div>
-  <div id="wordlist-meta" aria-live="polite"></div>
 </div>
 
-<!-- Globaler Lernrichtungsschalter: bestimmt, welche Sprache als
-     Frage/Hinweis gezeigt und welche vom Lernenden produziert wird.
-     Wirkt auf Quiz, Memory, Scramble & Spelling zugleich. -->
-<div id="direction-bar" role="group" aria-label="Lernrichtung wählen">
-  <span class="dir-label">🎯 Lernrichtung:</span>
-  <div class="dir-group">
-    <button type="button" class="dir-btn" data-dir="de2en" aria-pressed="true" title="Deutsch sehen – Englisch lernen">
-      <span class="flag">🇩🇪</span><span class="arrow">→</span><span class="flag">EN</span>
-    </button>
-    <button type="button" class="dir-btn" data-dir="en2de" aria-pressed="false" title="Englisch sehen – Deutsch lernen">
-      <span class="flag">EN</span><span class="arrow">→</span><span class="flag">🇩🇪</span>
-    </button>
-  </div>
-</div>
 <div id="load-status" role="alert" hidden></div>
 <div id="netz-hinweis" role="status" hidden>
   <span aria-hidden="true">📴</span> Gerade offline. Deine Listen und dein Lernstand sind da, nur Neues kommt erst mit Internet.
 </div>
 
-<div id="score-bar">
-  <div class="score-item player-badge">
-    <span class="player-emoji" id="player-emoji" aria-hidden="true">🦊</span>
-    <span class="player-name" id="player-name">…</span>
-    <button type="button" class="player-reroll" id="player-reroll"
-            title="Neuen Spielernamen würfeln" aria-label="Neuen Spielernamen würfeln">🎲</button>
-  </div>
-  <div class="score-item">⭐ Punkte: <span id="total-score">0</span></div>
-  <div class="score-item">🏆 Bestleistung: <span id="high-score">0</span></div>
-</div>
-
-<!-- Fortschritt: zwei bewusst getrennte Messgrößen.
-     „Schon dran“ zeigt die Abdeckung der Liste, „Sitzt sicher“ die
-     tatsächliche Beherrschung. Beides wird nie vermischt. -->
-<div id="progress-strip" aria-live="polite" hidden>
-  <div class="prog-round" id="prog-round"></div>
-  <div class="prog-items">
-    <div class="prog-item">
-      <div class="prog-head">
-        <span class="prog-label">📍 Schon dran</span>
-        <span class="prog-value" id="prog-coverage-value">0 von 0</span>
+<!-- Startkarte: wer spielt, welche Liste, wie weit, und ein Knopf, der
+     weitermacht. Alles andere steht darunter oder hinter dem Zahnrad. -->
+<div id="start-kopf">
+  <div class="start-karte">
+    <div id="score-bar">
+      <div class="score-item player-badge">
+        <span class="player-emoji" id="player-emoji" aria-hidden="true">🦊</span>
+        <span class="player-name" id="player-name">…</span>
+        <button type="button" class="player-reroll" id="player-reroll"
+                title="Neuen Spielernamen würfeln" aria-label="Neuen Spielernamen würfeln">🎲</button>
       </div>
-      <div class="prog-track" role="progressbar" aria-label="Abdeckung der Wortliste"
-           aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-        <div class="prog-fill prog-fill-cov" id="prog-coverage-fill"></div>
+      <div class="score-zahlen">
+        <div class="score-item">⭐ Punkte: <span id="total-score">0</span></div>
+        <div class="score-item score-best">🏆 Bestleistung: <span id="high-score">0</span></div>
       </div>
     </div>
-    <div class="prog-item">
-      <div class="prog-head">
-        <span class="prog-label">✅ Gelernt</span>
-        <span class="prog-value" id="prog-mastery-value">0 sicher</span>
+
+    <div class="start-wahl">
+      <div id="wordlist-bar">
+        <span class="wordlist-bar-label nur-vorlesen" id="wordlist-bar-label">Wortlisten</span>
+        <div class="wordlist-picker" role="group" aria-labelledby="wordlist-bar-label">
+          <button type="button" id="wordlist-picker-btn" class="wl-picker-btn" aria-haspopup="dialog" aria-expanded="false">
+            📚 Liste wählen
+          </button>
+          <div id="wordlist-picker-summary" class="wl-picker-summary" aria-live="polite"></div>
+        </div>
+        <div id="wordlist-picker-panel" class="wl-panel" role="dialog" aria-modal="true" aria-label="Wortlisten auswählen" hidden>
+          <div class="wl-panel-surface">
+            <div class="wl-panel-head">
+              <div class="wl-panel-title">Wortlisten auswählen</div>
+              <button type="button" class="wl-panel-close" id="wordlist-picker-close" aria-label="Schließen">✕</button>
+            </div>
+            <div class="wl-panel-search">
+              <input type="search" id="wordlist-picker-search" placeholder="Suchen…" autocomplete="off" />
+              <div class="wl-panel-actions">
+                <button type="button" class="btn btn-grey wl-mini-btn" id="wl-select-all">Alle</button>
+                <button type="button" class="btn btn-grey wl-mini-btn" id="wl-select-none">Keine</button>
+              </div>
+            </div>
+            <div id="wordlist-picker-list" class="wl-panel-list" role="listbox" aria-multiselectable="true"></div>
+            <div class="wl-panel-foot">
+              <button type="button" class="btn btn-green" id="wl-apply">Fertig</button>
+            </div>
+          </div>
+        </div>
+        <div id="wordlist-meta" aria-live="polite"></div>
       </div>
-      <!-- Zwei Abschnitte im selben Balken: kräftig = sicher (Box 4/5),
-           hell = fast sicher (Box 3). So bewegt sich die Anzeige schon
-           lange bevor ein Wort wirklich sitzt. -->
-      <div class="prog-track" id="prog-mastery-track" role="progressbar" aria-label="Sicher gelernte Wörter"
-           aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-        <div class="prog-fill prog-fill-mas" id="prog-mastery-fill"></div>
-        <div class="prog-fill prog-fill-almost" id="prog-almost-fill"></div>
+      <!-- Globaler Lernrichtungsschalter: bestimmt, welche Sprache als
+           Frage/Hinweis gezeigt und welche vom Lernenden produziert wird.
+           Wirkt auf Quiz, Memory, Scramble & Spelling zugleich. -->
+      <div id="direction-bar" role="group" aria-label="Lernrichtung wählen">
+        <span class="dir-label nur-vorlesen">Lernrichtung</span>
+        <div class="dir-group">
+          <button type="button" class="dir-btn" data-dir="de2en" aria-pressed="true" title="Deutsch sehen – Englisch lernen">
+            <span class="flag">🇩🇪</span><span class="arrow">→</span><span class="flag">EN</span>
+          </button>
+          <button type="button" class="dir-btn" data-dir="en2de" aria-pressed="false" title="Englisch sehen – Deutsch lernen">
+            <span class="flag">EN</span><span class="arrow">→</span><span class="flag">🇩🇪</span>
+          </button>
+        </div>
       </div>
     </div>
+
+    <!-- Der Weg zeigt, wie viel der Liste schon dran war ("Abdeckung"),
+         der Balken darunter, was davon sitzt ("Beherrschung"). Beides
+         bleibt getrennt und wird nie vermischt. -->
+    <div id="progress-strip" aria-live="polite" hidden>
+      <div class="weg-kopf">
+        <span class="weg-titel" id="prog-round"></span>
+        <span class="weg-rest" id="weg-rest"></span>
+      </div>
+      <div class="weg" id="weg" role="img" aria-label=""></div>
+      <div class="prog-item">
+        <div class="prog-head">
+          <span class="prog-label">✅ Gelernt</span>
+          <span class="prog-value" id="prog-mastery-value">0 sicher</span>
+        </div>
+        <!-- Zwei Abschnitte im selben Balken: kräftig = sicher (Box 4/5),
+             hell = fast sicher (Box 3). So bewegt sich die Anzeige schon
+             lange bevor ein Wort wirklich sitzt. -->
+        <div class="prog-track" id="prog-mastery-track" role="progressbar" aria-label="Sicher gelernte Wörter"
+             aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <div class="prog-fill prog-fill-mas" id="prog-mastery-fill"></div>
+          <div class="prog-fill prog-fill-almost" id="prog-almost-fill"></div>
+        </div>
+      </div>
+    </div>
+
+    <button type="button" class="btn btn-green weiter-btn" id="weiter-btn">
+      <span class="weiter-haupt" id="weiter-haupt">▶ Weiter lernen</span>
+      <span class="weiter-neben" id="weiter-neben"></span>
+    </button>
   </div>
 </div>
 
-<nav>
-  <button class="tab-btn active" data-tab="menu">🏠 Menü</button>
-  <button class="tab-btn" data-tab="quiz">❓ Quiz</button>
-  <button class="tab-btn" data-tab="memory">🃏 Memory</button>
-  <button class="tab-btn" data-tab="scramble">🔀 Scramble</button>
-  <button class="tab-btn" data-tab="spelling">✍️ Spelling</button>
-  <button class="tab-btn" data-tab="listen" id="tab-listen" hidden>🎧 Hören</button>
-  <button class="tab-btn" data-tab="cloze" id="tab-cloze" hidden>📝 Lückensatz</button>
-  <button class="tab-btn" data-tab="practice">📈 Üben</button>
-  <button class="tab-btn" data-tab="vocab">📚 Vokabeln</button>
-  <button class="tab-btn" data-tab="tafel" id="tab-tafel" hidden>🏅 Ehrentafel</button>
-</nav>
+
+
+
+
 
 <!-- ══════════════ MENU ══════════════ -->
 <section id="section-menu" class="section active">
-  <h2 style="text-align:center; font-size:1.8rem; margin:10px 0 20px;">Wähle ein Spiel! 🎮</h2>
-  <div class="menu-grid">
-    <button type="button" class="menu-card c-blue" onclick="openTab('quiz')">
-      <span class="icon">❓</span>
+  <h2 class="start-titel" id="spiele-titel">Oder such dir ein Spiel aus</h2>
+  <div class="menu-grid" role="group" aria-labelledby="spiele-titel">
+    <button type="button" class="menu-card c-blue" data-tab="quiz" onclick="openTab('quiz')">
+      <span class="icon" aria-hidden="true">❓</span>
       <h3>Quiz</h3>
       <p>Wähle die richtige Antwort</p>
     </button>
-    <button type="button" class="menu-card c-purple" onclick="openTab('memory')">
-      <span class="icon">🃏</span>
+    <button type="button" class="menu-card c-purple" data-tab="memory" onclick="openTab('memory')">
+      <span class="icon" aria-hidden="true">🃏</span>
       <h3>Memory</h3>
-      <p>Finde zusammengehörige Paare</p>
+      <p>Finde die Paare</p>
     </button>
-    <button type="button" class="menu-card c-orange" onclick="openTab('scramble')">
-      <span class="icon">🔀</span>
-      <h3>Word Scramble</h3>
-      <p>Bringe die Buchstaben in Ordnung</p>
-    </button>
-    <button type="button" class="menu-card c-red" onclick="openTab('spelling')">
-      <span class="icon">✍️</span>
-      <h3>Spelling Bee</h3>
-      <p>Schreibe das Wort</p>
-    </button>
-    <button type="button" class="menu-card c-cloze" id="menu-card-cloze" onclick="openTab('cloze')" hidden>
-      <span class="icon">📝</span>
-      <h3>Lückensatz</h3>
-      <p>Das fehlende Wort im Satz finden</p>
-    </button>
-    <button type="button" class="menu-card c-listen" id="menu-card-listen" onclick="openTab('listen')" hidden>
-      <span class="icon">🎧</span>
+    <button type="button" class="menu-card c-listen" data-tab="listen" id="menu-card-listen" onclick="openTab('listen')" hidden>
+      <span class="icon" aria-hidden="true">🎧</span>
       <h3>Hören</h3>
       <p>Wort anhören und erkennen</p>
     </button>
-    <button type="button" class="menu-card c-teal" onclick="openTab('practice')">
-      <span class="icon">📈</span>
-      <h3>Üben</h3>
-      <p>Schwache Vokabeln gezielt trainieren</p>
+    <button type="button" class="menu-card c-cloze" data-tab="cloze" id="menu-card-cloze" onclick="openTab('cloze')" hidden>
+      <span class="icon" aria-hidden="true">📝</span>
+      <h3>Lückensatz</h3>
+      <p>Welches Wort fehlt im Satz?</p>
     </button>
-    <button type="button" class="menu-card c-yellow" onclick="openTab('vocab')">
-      <span class="icon">📚</span>
+    <button type="button" class="menu-card c-orange" data-tab="scramble" onclick="openTab('scramble')">
+      <span class="icon" aria-hidden="true">🔀</span>
+      <h3>Word Scramble</h3>
+      <p>Ordne die Buchstaben</p>
+    </button>
+    <button type="button" class="menu-card c-red" data-tab="spelling" onclick="openTab('spelling')">
+      <span class="icon" aria-hidden="true">✍️</span>
+      <h3>Spelling Bee</h3>
+      <p>Schreibe das Wort</p>
+    </button>
+  </div>
+
+  <h2 class="start-titel" id="mehr-titel">Mehr</h2>
+  <div class="menu-grid menu-grid-mehr" role="group" aria-labelledby="mehr-titel">
+    <button type="button" class="menu-card c-teal" data-tab="practice" onclick="openTab('practice')">
+      <span class="icon" aria-hidden="true">📈</span>
+      <h3>Üben</h3>
+      <p>Wackelige Wörter wiederholen</p>
+      <span class="menu-marke" id="ueben-marke" hidden></span>
+    </button>
+    <button type="button" class="menu-card c-yellow" data-tab="vocab" onclick="openTab('vocab')">
+      <span class="icon" aria-hidden="true">📚</span>
       <h3>Vokabelliste</h3>
       <p>Alle Wörter auf einen Blick</p>
     </button>
-    <button type="button" class="menu-card c-tafel" id="menu-card-tafel" onclick="openTab('tafel')" hidden>
-      <span class="icon">🏅</span>
+    <button type="button" class="menu-card c-tafel" data-tab="tafel" id="menu-card-tafel" onclick="openTab('tafel')" hidden>
+      <span class="icon" aria-hidden="true">🏅</span>
       <h3>Ehrentafel</h3>
       <p>Wer hat eine Liste komplett geschafft?</p>
     </button>
   </div>
 </section>
 
-<!-- ══════════════ PRACTICE / DIAGNOSE ══════════════ -->
+<!-- ══════════════ ÜBEN ══════════════ -->
 <section id="section-practice" class="section">
-  <h2 style="font-size:1.7rem; margin-bottom:12px;">📈 Üben &amp; Diagnose</h2>
+  <h2 style="font-size:1.7rem; margin-bottom:12px;">📈 Üben</h2>
   <p class="practice-lead">Nach falschen Antworten merkt sich wordQUEST betroffene Wörter – nur in diesem Browser, ohne Anmeldung.</p>
   <div class="card practice-card">
     <p class="practice-count-line">Fällige Wörter (heute): <strong id="practice-due-count">0</strong></p>
@@ -223,7 +248,15 @@
     </div>
     <p class="practice-hint" id="practice-hint" role="status" aria-live="polite"></p>
   </div>
-  <div class="card practice-card" style="margin-top:14px;">
+</section>
+
+<!-- ══════════════ EINSTELLUNGEN ══════════════
+     Diese Karten standen früher unter "Üben". Dort hat sie niemand gesucht:
+     Lesehilfe, Klassencode und Lernstand sind Einstellungen, kein Üben.
+     Erreichbar über das Zahnrad im Kopf. -->
+<section id="section-einstellungen" class="section">
+  <h2 style="font-size:1.7rem; margin-bottom:12px;">⚙️ Einstellungen</h2>
+  <div class="card practice-card">
     <h3 class="karten-titel">🎒 Lernstand mitnehmen</h3>
     <p class="practice-privacy">
       Dein Lernstand liegt nur auf diesem Gerät. Damit er auf ein anderes
@@ -363,9 +396,13 @@
     <div class="stars" id="result-stars"></div>
     <div id="result-title"></div>
     <div id="result-score"></div>
-    <button class="btn btn-green" onclick="startQuiz()" title="Neue Runde mit denselben Einstellungen starten.">🔄 Nochmal spielen</button>
+    <div class="weg-rahmen" id="result-weg-rahmen" hidden>
+      <div class="weg" id="result-weg" role="img" aria-label=""></div>
+      <p class="weg-text" id="result-weg-text"></p>
+    </div>
+    <button class="btn btn-green" id="result-again" onclick="startQuiz()" title="Neue Runde mit denselben Einstellungen starten.">🔄 Nochmal spielen</button>
     &nbsp;
-    <button class="btn btn-grey" onclick="openTab('menu')" title="Zurück zur Spielauswahl.">🏠 Menü</button>
+    <button class="btn btn-grey" onclick="openTab('menu')" title="Zurück zur Startseite.">🏠 Start</button>
   </div>
 </section>
 
@@ -538,10 +575,14 @@
     <div class="overlay-stars" id="round-overlay-stars" aria-hidden="true"></div>
     <h2 class="overlay-title" id="round-overlay-title"></h2>
     <p class="overlay-score" id="round-overlay-score"></p>
+    <div class="weg-rahmen" id="round-overlay-weg-rahmen" hidden>
+      <div class="weg" id="round-overlay-weg" role="img" aria-label=""></div>
+      <p class="weg-text" id="round-overlay-weg-text"></p>
+    </div>
     <ul class="overlay-lines" id="round-overlay-lines"></ul>
     <div class="overlay-actions">
       <button type="button" class="btn btn-green" id="round-overlay-again">🔄 Nochmal</button>
-      <button type="button" class="btn btn-grey" id="round-overlay-menu">🏠 Menü</button>
+      <button type="button" class="btn btn-grey" id="round-overlay-menu">🏠 Start</button>
     </div>
   </div>
 </div>
@@ -1057,6 +1098,7 @@ function buildRound(size) {
   const unseen     = active.filter(v => !seenSet.has(v._wqId));
   const seenWords  = active.filter(v =>  seenSet.has(v._wqId));
   const now        = Date.now();
+  WEG_START_GESEHEN = active.length - unseen.length;
   const out        = [];
 
   // 1. Fällige Wiederholungen, aber gedeckelt solange es noch Neues gibt.
@@ -1165,7 +1207,6 @@ function roundOverlayLines(done, extra) {
       lines.push({ icon: '🏆', text: `Die ganze Liste ist durch: <b>+${done.runBonus} Punkte!</b>`, stark: true });
     }
     const p = done.progress;
-    lines.push({ icon: '📍', text: `${p.seenCount} von ${p.total} Wörtern waren schon dran` });
     lines.push({ icon: '✅', text: `${p.mastered} sicher, ${p.almost} fast sicher` });
     if (p.durchlaeufe) {
       const stufe = FLEISS_STUFEN.find(s => p.durchlaeufe >= s.ab);
@@ -1208,8 +1249,12 @@ function showRoundOverlay(opts) {
     list.appendChild(li);
   });
 
+  zeigeWegImErgebnis('round-overlay', opts.done);
+  const nochmal = document.getElementById('round-overlay-again');
+  nochmal.textContent = nochmalText(opts.done);
+
   overlayNochmalFn = opts.onNochmal || null;
-  openOverlay(ov, document.getElementById('round-overlay-again'));
+  openOverlay(ov, nochmal);
 }
 
 function closeRoundOverlay() {
@@ -1395,7 +1440,7 @@ function statsSenden() {
       ist nicht das Urteil über eine ganze Runde.
    2. **Es wird nicht angesagt.** Ein Hinweis "du bist gerade schwach" wäre
       genau die Rückmeldung, die diese Zielgruppe nicht braucht. Sichtbar und
-      abschaltbar ist es unter Üben, dort als Einstellung und nicht als Urteil.
+      abschaltbar ist es in den Einstellungen, dort als Einstellung und nicht als Urteil.
    3. **Es bewegt sich langsam**, höchstens eine Stufe je Frage, und erst nach
       sechs Antworten. Sonst springt die Zahl der Knöpfe mitten in der Runde
       hin und her, und das verwirrt mehr, als es hilft.
@@ -1768,7 +1813,7 @@ async function lernstandAusAdresse() {
     const text = await lernEntpacken(treffer[1]);
     const geprueft = lernstandPruefen(JSON.parse(text));
     if (!geprueft.ok) { lernMeldung(geprueft.fehler, 'warnung'); return; }
-    openTab('practice');
+    openTab('einstellungen');
     lernUebernahmeAnbieten(geprueft, 'vom QR-Code');
   } catch {
     lernMeldung('Der QR-Code ließ sich nicht lesen.', 'warnung');
@@ -2104,21 +2149,20 @@ function toggleTon() {
 }
 
 function syncTonKnopf() {
-  const btn = document.getElementById('sound-btn');
-  if (!btn) return;
-  btn.hidden = !TTS.verfuegbar;
-  btn.textContent = TTS.an ? '🔊' : '🔇';
-  btn.setAttribute('aria-pressed', TTS.an ? 'true' : 'false');
-  btn.setAttribute('aria-label', TTS.an ? 'Aussprache ausschalten' : 'Aussprache einschalten');
+  document.querySelectorAll('.sound-btn').forEach(btn => {
+    btn.hidden = !TTS.verfuegbar;
+    btn.textContent = TTS.an ? '🔊' : '🔇';
+    btn.setAttribute('aria-pressed', TTS.an ? 'true' : 'false');
+    btn.setAttribute('aria-label', TTS.an ? 'Aussprache ausschalten' : 'Aussprache einschalten');
+  });
 }
 
 /* Blendet alles ein oder aus, was von einer verfügbaren Stimme abhängt. */
 function syncTtsUi() {
   syncTonKnopf();
-  const tab  = document.getElementById('tab-listen');
   const card = document.getElementById('menu-card-listen');
-  if (tab)  tab.hidden  = !TTS.verfuegbar;
   if (card) card.hidden = !TTS.verfuegbar;
+  syncWeiter(getRunProgress());   // der Knopf nennt das Spiel, und das kann eben erst erschienen sein
   if (!TTS.verfuegbar && LAST_TAB === 'listen') openTab('menu');
   if (LAST_TAB === 'vocab') renderVocab(VOCAB_FILTER);
 }
@@ -2477,9 +2521,9 @@ function updateWordlistMeta() {
   if (!CURRENT_WORDLIST) { meta.textContent = ''; return; }
   const n = VOCAB.length;
   const nf = CURRENT_WORDLIST.files ? CURRENT_WORDLIST.files.length : 1;
-  const parts = [`${nf} ${nf === 1 ? 'Liste' : 'Listen'} · ${n} Wörter`];
-  if (CURRENT_WORDLIST.description) parts.push(CURRENT_WORDLIST.description);
-  meta.textContent = parts.join(' · ');
+  // Die Beschreibung steht im Auswahlfenster. Auf der Startseite genügt
+  // die Zahl, alles Weitere schob den Spielstart aus dem Bild.
+  meta.textContent = nf === 1 ? `${n} Wörter` : `${n} Wörter aus ${nf} Listen`;
 }
 
 function loadSelectedListsFromStorage() {
@@ -2527,10 +2571,12 @@ function updateWordlistPickerSummary() {
   const total = WORDLIST_INDEX.length;
   const titleByFile = new Map(WORDLIST_INDEX.map(x => [x.file, x.title]));
   const names = sel.map(f => titleByFile.get(f) || f);
-  summary.textContent = count === 0
-    ? 'Keine Auswahl'
-    : (count <= 2 ? names.join(', ') : `${names.slice(0,2).join(', ')} +${count - 2}`);
-  btn.textContent = `Auswählen (${count}/${total})`;
+  const gewaehlt = count <= 2 ? names.join(', ') : `${names.slice(0,2).join(', ')} +${count - 2}`;
+  summary.textContent = count === 0 ? 'Keine Auswahl' : '';
+  btn.textContent = count === 0 ? '📚 Liste wählen' : `📚 ${gewaehlt}`;
+  btn.setAttribute('aria-label', count === 0
+    ? 'Wortliste wählen'
+    : `Wortliste wechseln. Gewählt: ${gewaehlt}, ${count} von ${total} Listen`);
 }
 
 function closeWordlistPanel() {
@@ -2724,6 +2770,8 @@ let answerStreak = 0;   // richtige Antworten in Folge, wird je Runde zurückges
 function updateScoreBar() {
   document.getElementById('total-score').textContent = totalScore;
   document.getElementById('high-score').textContent  = highScore;
+  const leiste = document.getElementById('leiste-punkte');
+  if (leiste) leiste.textContent = totalScore;
 }
 function addScore(pts) {
   totalScore += pts;
@@ -2733,10 +2781,13 @@ function addScore(pts) {
   }
   try { localStorage.setItem('wq.score', totalScore); } catch {}
   updateScoreBar();
-  const el = document.getElementById('total-score');
-  el.classList.remove('animate__animated','animate__bounceIn');
-  void el.offsetWidth;
-  el.classList.add('animate__animated','animate__bounceIn');
+  ['total-score', 'leiste-punkte'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.classList.remove('animate__animated','animate__bounceIn');
+    void el.offsetWidth;
+    el.classList.add('animate__animated','animate__bounceIn');
+  });
 }
 updateScoreBar();
 
@@ -3005,14 +3056,12 @@ function tafelVor(sekunden) {
   return t === 1 ? 'gestern' : `vor ${t} Tagen`;
 }
 
-/* Menükarte und Reiter erscheinen erst, wenn der Server die Tafel bestätigt.
+/* Die Menükarte erscheint erst, wenn der Server die Tafel bestätigt.
    Ohne Serverseite, etwa auf einem rein statischen Host, bleibt die App
    vollständig bedienbar, nur ohne Tafel. */
 function zeigeTafelZugaenge(an) {
   const karte = document.getElementById('menu-card-tafel');
-  const reiter = document.getElementById('tab-tafel');
   if (karte) karte.hidden = !an;
-  if (reiter) reiter.hidden = !an;
 }
 
 async function ladeTafel(erzwingen) {
@@ -3119,31 +3168,109 @@ function syncTafelKnopf() {
    FORTSCHRITTSANZEIGE (WQ-5.2)
    Zwei bewusst getrennte Balken: "war schon dran" und "sitzt sicher".
 ═══════════════════════════════════════════════ */
+/* ─────────── Der Weg ───────────
+   Die eigene Spielfigur läuft die Liste entlang bis zur Fahne. Sie steht
+   dort, wo der Anteil der schon abgefragten Wörter liegt, und rückt deshalb
+   nach jeder Runde sichtbar vor. Die Punkte auf dem Weg sind Etappen von je
+   ROUND_SIZE Wörtern. Bei sehr langen Listen wären das zu viele, dann bleibt
+   nur die Strecke.
+
+   Der Weg ersetzt die frühere Zeile "Runde 3 von 10" und den Balken "Schon
+   dran". Beide sagten dasselbe, aber als Zahl: Ein Ziel, das man sieht und
+   dem man näher kommt, zieht stärker als eine Zählung. Der Weg ist keine
+   Belohnung für sich. Er bewegt sich nur, wenn wirklich neue Wörter dran
+   waren. */
+const WEG_MAX_STATIONEN = 12;
+let WEG_START_GESEHEN = null;   // Stand bei Rundenbeginn, für das Vorrücken am Ende
+
+function wegText(p) {
+  if (!p.total) return '';
+  if (p.complete) return 'Am Ziel! Jedes Wort war einmal dran.';
+  const rest = p.total - p.seenCount;
+  return `Noch ${rest} ${rest === 1 ? 'Wort' : 'Wörter'} bis zum Ziel`;
+}
+
+function wegEtappe(p) {
+  const anteil = p.total ? p.seenCount / p.total : 0;
+  return Math.min(p.totalRounds, Math.floor(anteil * p.totalRounds) + 1);
+}
+
+function wegZeichnen(ziel, p, vonGesehen) {
+  if (!ziel) return;
+  const anteil = p.total ? Math.min(1, p.seenCount / p.total) : 0;
+  const start = (typeof vonGesehen === 'number' && p.total)
+    ? Math.min(anteil, Math.max(0, vonGesehen / p.total))
+    : anteil;
+
+  ziel.textContent = '';
+  const teil = (klasse, text) => {
+    const el = document.createElement('span');
+    el.className = klasse;
+    el.setAttribute('aria-hidden', 'true');
+    if (text) el.textContent = text;
+    ziel.appendChild(el);
+    return el;
+  };
+  teil('weg-spur').appendChild(Object.assign(document.createElement('span'), { className: 'weg-voll' }));
+  const n = p.totalRounds;
+  if (n >= 2 && n <= WEG_MAX_STATIONEN) {
+    for (let k = 1; k < n; k++) {
+      teil('weg-punkt' + (anteil >= k / n ? ' ist-da' : '')).style.left = `${(k / n) * 100}%`;
+    }
+  }
+  teil('weg-ziel' + (p.complete ? ' ist-da' : ''), '🏁');
+  teil('weg-figur', getPlayer().emoji);
+
+  ziel.style.setProperty('--weg', String(start));
+  ziel.setAttribute('aria-label',
+    `Dein Weg durch die Liste: ${p.seenCount} von ${p.total} Wörtern waren schon dran.`);
+  if (start !== anteil) {
+    // Zwei Bilder abwarten, sonst übernimmt der Browser gleich den Endwert
+    // und die Figur springt, statt zu laufen.
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      ziel.style.setProperty('--weg', String(anteil));
+    }));
+  }
+}
+
+/* Weg im Rundenergebnis. Ohne "done" (Übungsmodus) bleibt er verborgen,
+   weil dort kein Durchlauf weiterzählt. */
+function zeigeWegImErgebnis(praefix, done) {
+  const rahmen = document.getElementById(praefix + '-weg-rahmen');
+  if (!rahmen) return;
+  rahmen.hidden = !done;
+  if (!done) return;
+  wegZeichnen(document.getElementById(praefix + '-weg'), done.progress, WEG_START_GESEHEN);
+  document.getElementById(praefix + '-weg-text').textContent = wegText(done.progress);
+}
+
+/* Solange die Liste nicht durch ist, bringt der Knopf neue Wörter. Dann
+   stimmt "Nochmal" nicht, es geht weiter. */
+function nochmalText(done) {
+  return (done && !done.progress.complete) ? '▶ Nächste Runde' : '🔄 Nochmal';
+}
+
 function updateProgressStrip() {
   const strip = document.getElementById('progress-strip');
   if (!strip) return;
   const p = getRunProgress();
   strip.hidden = !p.total;
+  syncWeiter(p);
   if (!p.total) return;
 
-  const pctCov    = Math.round((p.seenCount / p.total) * 100);
-  const pctMas    = Math.round((p.mastered  / p.total) * 100);
-  const pctAlmost = Math.round((p.almost    / p.total) * 100);
+  const pctMas    = Math.round((p.mastered / p.total) * 100);
+  const pctAlmost = Math.round((p.almost   / p.total) * 100);
 
-  const covVal = document.getElementById('prog-coverage-value');
+  wegZeichnen(document.getElementById('weg'), p);
+  const rest = document.getElementById('weg-rest');
+  if (rest) rest.textContent = wegText(p);
+
   const masVal = document.getElementById('prog-mastery-value');
-  const covBar = document.getElementById('prog-coverage-fill');
   const masBar = document.getElementById('prog-mastery-fill');
   const almBar = document.getElementById('prog-almost-fill');
-
-  if (covVal) covVal.textContent = `${p.seenCount} von ${p.total}`;
   // Beide Zahlen immer zeigen, auch wenn eine noch null ist. Sonst wirkt die
   // Vorstufe wie nicht vorhanden, statt wie noch nicht erreicht.
   if (masVal) masVal.textContent = `${p.mastered} sicher · ${p.almost} fast sicher`;
-  if (covBar) {
-    covBar.style.width = `${pctCov}%`;
-    covBar.parentElement.setAttribute('aria-valuenow', String(pctCov));
-  }
   if (masBar) masBar.style.width = `${pctMas}%`;
   if (almBar) almBar.style.width = `${pctAlmost}%`;
 
@@ -3157,14 +3284,78 @@ function updateProgressStrip() {
   const roundEl = document.getElementById('prog-round');
   if (roundEl) {
     const stand = p.complete
-      ? 'Durchlauf komplett 🎉'
-      : `Runde ${Math.min(p.round, p.totalRounds)} von ${p.totalRounds}`;
+      ? 'Liste geschafft 🎉'
+      : `Etappe ${wegEtappe(p)} von ${p.totalRounds}`;
     // Fleißzähler: macht die geleistete Arbeit sichtbar, unabhängig vom
     // Ergebnis. Er zählt nur hoch und wird auch beim Neustart nicht gelöscht.
     roundEl.textContent = p.durchlaeufe
       ? `${stand} ×${p.durchlaeufe} ${fleissEmoji(p.durchlaeufe)}`
       : stand;
   }
+}
+
+/* ─────────── Weiter lernen ───────────
+   Ein Knopf, der ohne Auswahl weitermacht: die nächste Runde im Spiel, das
+   zuletzt gespielt wurde. Fällige Wiederholungen stecken schon in jeder
+   Runde (siehe buildRound), der Knopf muss sie nicht eigens ansteuern.
+   Memory zählt nicht dazu, weil es keine Runden im Durchlauf hat. */
+const MARKE_RUHE_STUNDEN = 6;
+const SPIEL_NAMEN = {
+  quiz: 'Quiz', scramble: 'Word Scramble', spelling: 'Spelling Bee',
+  listen: 'Hören', cloze: 'Lückensatz'
+};
+
+function weiterSpiel() {
+  let gemerkt = null;
+  try { gemerkt = localStorage.getItem('wq.spiel'); } catch {}
+  if (!RUNDEN_SPIELE.includes(gemerkt)) return 'quiz';
+  const karte = document.querySelector('.menu-card[data-tab="' + gemerkt + '"]');
+  return (karte && !karte.hidden) ? gemerkt : 'quiz';
+}
+
+function syncWeiter(p) {
+  const haupt = document.getElementById('weiter-haupt');
+  const neben = document.getElementById('weiter-neben');
+  if (!haupt || !neben) return;
+
+  const marke = document.getElementById('ueben-marke');
+  if (marke) {
+    // Nur Wörter zählen, die schon eine Weile liegen. Direkt nach einer Runde
+    // sind alle eben gespielten Wörter rechnerisch "fällig" (Box 1 hat keine
+    // Wartezeit). Die Marke stünde dann immer da und hieße nichts mehr.
+    const grenze = Date.now() - MARKE_RUHE_STUNDEN * 60 * 60 * 1000;
+    const srs = loadSrs();
+    const faellig = p.total
+      ? getDueWords().filter(v => ((srs[v._wqId] || {}).lastSeen || 0) < grenze).length
+      : 0;
+    marke.hidden = !faellig;
+    marke.textContent = faellig ? `${faellig} wieder dran` : '';
+  }
+
+  if (!p.total) {
+    haupt.textContent = VOCAB.length ? '📚 Wörter auswählen' : '📚 Wortliste wählen';
+    neben.textContent = VOCAB.length ? 'In der Vokabelliste sind alle abgewählt.' : 'Dann geht es los.';
+    return;
+  }
+  const spiel = SPIEL_NAMEN[weiterSpiel()];
+  if (p.complete) {
+    haupt.textContent = '▶ Neuer Durchlauf';
+    neben.textContent = `Noch einmal festigt · ${spiel}`;
+  } else if (!p.seenCount && !p.durchlaeufe) {
+    haupt.textContent = '▶ Los geht’s';
+    neben.textContent = `${Math.min(ROUND_SIZE, p.total)} Wörter · ${spiel}`;
+  } else {
+    haupt.textContent = '▶ Weiter lernen';
+    neben.textContent = `Etappe ${wegEtappe(p)} von ${p.totalRounds} · ${spiel}`;
+  }
+}
+
+function weiterLernen() {
+  if (!getActiveVocab().length) {
+    if (VOCAB.length) openTab('vocab'); else openWordlistPanel();
+    return;
+  }
+  openTab(weiterSpiel());
 }
 
 /* ─────────── Fleiß-Stufen ───────────
@@ -3209,21 +3400,69 @@ function clearEmptyStateInSection(name) {
   if (sec) sec.querySelectorAll('.empty-state').forEach(e => e.remove());
 }
 
+/* Drei Ansichten: 'start' (Startseite), 'spiel' (ein Spiel läuft) und
+   'seite' (Üben, Vokabeln, Einstellungen, Ehrentafel). Außerhalb der
+   Startseite verschwinden Kopf, Listenwahl und Punktekarte, damit die
+   Aufgabe den Bildschirm bekommt. Gemessen auf einem Telefon mit 812 Pixeln
+   Höhe lagen vorher 946 Pixel Bedienung über jeder Frage.
+
+   Die Zurück-Taste des Geräts führt zur Startseite statt aus der App
+   heraus. Dafür legt der Wechsel weg von der Startseite genau einen Eintrag
+   in den Verlauf, und der Weg zurück läuft immer über popstate. */
+const SPIELE = ['quiz', 'memory', 'scramble', 'spelling', 'listen', 'cloze'];
+const RUNDEN_SPIELE = ['quiz', 'scramble', 'spelling', 'listen', 'cloze'];
+
+function imVerlauf() {
+  try { return !!(history.state && history.state.wq); } catch { return false; }
+}
+
 function openTab(name, opts) {
+  if (name === 'menu') {
+    if (imVerlauf()) { history.back(); return; }
+  } else {
+    try {
+      if (imVerlauf()) history.replaceState({ wq: name }, '');
+      else history.pushState({ wq: name }, '');
+    } catch {}
+  }
+  zeigeTab(name, opts);
+}
+
+window.addEventListener('popstate', (e) => {
+  document.querySelectorAll('.overlay:not([hidden])').forEach(ov => closeOverlay(ov));
+  const ziel = e.state && typeof e.state.wq === 'string' ? e.state.wq : 'menu';
+  zeigeTab(document.getElementById('section-' + ziel) ? ziel : 'menu');
+});
+
+/* Nach einem Neuladen mitten im Spiel steht der alte Eintrag noch im
+   Verlauf, die App zeigt aber die Startseite. Ohne das Zurücksetzen hielte
+   sie sich für "im Spiel" und würde beim nächsten "Start" die Seite
+   verlassen. */
+try { if (imVerlauf()) history.replaceState(null, ''); } catch {}
+
+function zeigeTab(name, opts) {
   PRACTICE_MODE = (name === 'quiz' && opts && opts.practice) === true;
   LAST_TAB = name;
   document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
-  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
   document.getElementById('section-' + name).classList.add('active');
-  const btn = document.querySelector('[data-tab="' + name + '"]');
-  if (btn) btn.classList.add('active');
+
+  const ansicht = name === 'menu' ? 'start' : (SPIELE.includes(name) ? 'spiel' : 'seite');
+  document.body.dataset.ansicht = ansicht;
+  const leiste = document.getElementById('spiel-leiste');
+  if (leiste) leiste.hidden = ansicht === 'start';
+  if (RUNDEN_SPIELE.includes(name) && !PRACTICE_MODE) {
+    try { localStorage.setItem('wq.spiel', name); } catch {}
+  }
+  WEG_START_GESEHEN = null;
+  window.scrollTo(0, 0);
+  if (name === 'menu') updateProgressStrip();
 
   const pool = getActiveVocab();
   const needsPool = ['quiz', 'memory', 'scramble', 'spelling', 'listen', 'cloze'].includes(name);
 
   // Die Ehrentafel lebt nicht vom geladenen Wortschatz, sie zeigt, was andere
   // geschafft haben. Sie darf deshalb auch ohne gewählte Liste auf.
-  if (!VOCAB.length && name !== 'menu' && name !== 'tafel') {
+  if (!VOCAB.length && !['menu', 'tafel', 'einstellungen'].includes(name)) {
     showEmptyState(name, 'no-data');
     return;
   }
@@ -3241,12 +3480,13 @@ function openTab(name, opts) {
   if (name === 'spelling')startSpelling();
   if (name === 'memory')  startMemory(8);
   if (name === 'vocab')   renderVocab('all');
-  if (name === 'practice') { updatePracticePanel(); syncAdaptivKnopf(); }
+  if (name === 'practice') updatePracticePanel();
+  if (name === 'einstellungen') syncAdaptivKnopf();
   if (name === 'tafel')   { syncTafelKnopf(); ladeTafel(true); }
 }
-document.querySelectorAll('.tab-btn').forEach(btn => {
-  btn.addEventListener('click', () => openTab(btn.dataset.tab));
-});
+document.getElementById('zurueck-btn')?.addEventListener('click', () => openTab('menu'));
+document.getElementById('einstellungen-btn')?.addEventListener('click', () => openTab('einstellungen'));
+document.getElementById('weiter-btn')?.addEventListener('click', weiterLernen);
 
 function rerunActiveSection() {
   if (!VOCAB.length) return;
@@ -3489,9 +3729,10 @@ function showQuizResult() {
   if (done) {
     scoreLine += ` · Runde geschafft +${done.roundBonus}`;
     if (done.runBonus) scoreLine += ` · Ganze Liste durch +${done.runBonus}`;
-    scoreLine += ` · ${done.progress.seenCount} von ${done.progress.total} Wörtern waren schon dran`;
   }
   document.getElementById('result-score').textContent = scoreLine;
+  zeigeWegImErgebnis('result', done);
+  document.getElementById('result-again').textContent = nochmalText(done);
   if (pct >= .8 || (done && done.runBonus)) celebrate();
 }
 
@@ -4174,13 +4415,12 @@ function getClozePool() {
   return getActiveVocab().filter(v => gapInfo(v));
 }
 
-/* Blendet Reiter und Menükarte nur ein, wenn genügend Sätze da sind. */
+/* Blendet die Menükarte nur ein, wenn genügend Sätze da sind. */
 function syncClozeUi() {
   const genug = getClozePool().length >= CLOZE_MIN_WOERTER;
-  const tab  = document.getElementById('tab-cloze');
   const card = document.getElementById('menu-card-cloze');
-  if (tab)  tab.hidden  = !genug;
   if (card) card.hidden = !genug;
+  syncWeiter(getRunProgress());
   if (!genug && LAST_TAB === 'cloze') openTab('menu');
 }
 
@@ -4449,9 +4689,10 @@ const HILFE = [
   {
     titel: '📊 Die Balken',
     eintraege: [
-      { sel: '#prog-coverage-value', name: 'Schon dran', text: 'Wie viele Wörter der Liste in diesem Durchlauf schon einmal abgefragt wurden. Der Balken ist voll, wenn wirklich jedes Wort dran war.' },
+      { sel: '#weg', name: 'Der Weg', text: 'Dein Tier läuft die Liste entlang. Es kommt voran, sobald neue Wörter dran waren, und steht an der Fahne, wenn wirklich jedes Wort einmal abgefragt wurde. Die Punkte auf dem Weg sind Etappen von je zehn Wörtern.' },
       { sel: '#prog-mastery-value',  name: 'Gelernt',    text: 'Zwei Stufen: „fast sicher" heißt mindestens einmal richtig beantwortet, „sicher" heißt viermal richtig. Sicher ist absichtlich schwerer, es soll heißen: sitzt auch nach Tagen noch.' },
-      { sel: '#prog-round',          name: 'Runde und Fleißzähler', text: 'Zeigt die aktuelle Runde und mit „×" dahinter, wie oft du diese Liste schon komplett geschafft hast. Der Zähler geht nie zurück.' },
+      { sel: '#prog-round',          name: 'Etappe und Fleißzähler', text: 'Zeigt, auf welcher Etappe du bist, und mit „×" dahinter, wie oft du diese Liste schon komplett geschafft hast. Der Zähler geht nie zurück.' },
+      { name: 'Weiter lernen', text: 'Startet die nächste Runde mit zehn Wörtern, in dem Spiel, das du zuletzt gespielt hast. Wörter, die heute wieder fällig sind, kommen dabei von selbst mit.' },
       { name: 'Die Zeichen am Zähler', text: 'Sie steigen mit der Zahl der komplett geschafften Durchläufe: 1 🌱, 2 💪, 3 🔥, 5 ⭐, 7 🚀, 10 🏅, 15 🏆, 20 👑, 30 💎. Es zählt nur, wie oft du durchkommst, nicht wie gut. Jede Stufe ist also für jeden erreichbar.' }
     ]
   },
@@ -4468,7 +4709,7 @@ const HILFE = [
     eintraege: [
       { sel: '#sound-btn', name: 'Ton an und aus', text: 'Schaltet die Aussprache stumm. Die Einstellung bleibt gespeichert.' },
       { name: 'Lautsprecher am Wort', text: 'Tippe darauf, um das englische Wort zu hören. Du findest ihn in der Vokabelliste und nach jeder Antwort im Quiz, beim Spelling und beim Lückensatz. Von selbst spielt nichts ab, nur im Hörmodus, weil das dort die Aufgabe ist.' },
-      { sel: '#stats-toggle', name: 'Anonyme Nutzungsstatistik', text: 'Zählt mit, welche Listen und Spiele genutzt werden. Kein Name, keine Punkte, keine Adresse. Lässt sich unter Üben abschalten.' },
+      { sel: '#stats-toggle', name: 'Anonyme Nutzungsstatistik', text: 'Zählt mit, welche Listen und Spiele genutzt werden. Kein Name, keine Punkte, keine Adresse. Lässt sich in den Einstellungen abschalten.' },
       { sel: '#bruecke-wahl', name: 'Sprache von zu Hause', text: 'Sprichst du zu Hause eine andere Sprache? Dann steht das Wort zusätzlich in dieser Sprache neben dem deutschen. Das hilft, weil sich das neue englische Wort an etwas hängt, das du längst kannst.' },
       { sel: '#adaptiv-toggle', name: 'Hilfe bei schweren Runden', text: 'Wenn mehrere Antworten hintereinander danebengehen, stehen im Quiz nur noch drei oder zwei statt vier Antworten zur Auswahl. Punkte kostet das nicht. Läuft es wieder gut, kommen die vier zurück.' },
       { sel: '#lern-sichern', name: 'Lernstand mitnehmen', text: 'Dein Lernstand liegt nur auf diesem Gerät. Als Datei oder QR-Code nimmst du ihn auf ein anderes mit, etwa vom Schultablet aufs eigene Handy.' },
@@ -4489,7 +4730,8 @@ const HILFE = [
       { sel: '[data-tab="cloze"]',    name: 'Lückensatz', text: 'Ein Satz aus dem Buch, in dem ein Wort fehlt. Erscheint nur bei Listen, die Beispielsätze mitbringen.' },
       { sel: '[data-tab="practice"]', name: 'Üben',      text: 'Übt nur die Wörter, die noch wackeln oder heute wieder fällig sind.' },
       { sel: '[data-tab="vocab"]',    name: 'Vokabeln',  text: 'Alle Wörter auf einen Blick. Hier siehst du deinen Lernstand und kannst einzelne Wörter für die Spiele abwählen.' },
-      { sel: '[data-tab="menu"]',     name: 'Menü',      text: 'Zurück zur Spielauswahl.' }
+      { sel: '#zurueck-btn',          name: 'Start',     text: 'Zurück zur Startseite. Dein Lernstand bleibt erhalten.' },
+      { sel: '#einstellungen-btn',    name: 'Zahnrad',   text: 'Die Einstellungen: Lesehilfe, Sprache von zu Hause, Klassencode, Lernstand mitnehmen und Zurücksetzen.' }
     ]
   },
   {
@@ -4510,8 +4752,10 @@ function applyTooltips() {
       if (!e.sel) return;
       document.querySelectorAll(e.sel).forEach(el => {
         el.title = e.text;
-        if (!el.hasAttribute('aria-label')) {
-          el.setAttribute('aria-label', `${el.textContent.trim()}. ${e.text}`);
+        // Menükarten tragen Namen und Kurztext schon sichtbar, ein
+        // zusätzliches Etikett würde beides nur doppelt vorlesen.
+        if (!el.hasAttribute('aria-label') && !el.classList.contains('menu-card')) {
+          el.setAttribute('aria-label', `${el.textContent.replace(/\s+/g, ' ').trim()}. ${e.text}`);
         }
       });
     });
@@ -4646,7 +4890,7 @@ document.addEventListener('click', (e) => {
   e.stopPropagation();
   speak(btn.dataset.tts, btn.dataset.ttsLang);
 });
-document.getElementById('sound-btn')?.addEventListener('click', toggleTon);
+document.querySelectorAll('.sound-btn').forEach(b => b.addEventListener('click', toggleTon));
 document.getElementById('listen-play')?.addEventListener('click', () => {
   const item = listenItems && listenItems[listenIdx];
   if (item) speak(item.en, 'en');
