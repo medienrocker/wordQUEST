@@ -17,8 +17,12 @@ if (($_GET['abmelden'] ?? '') === '1') {
     wq_umleiten('index.php');
 }
 
+/* Rücksprung nach der Anmeldung, etwa zur Freigabeseite aus der
+   Benachrichtigung. Das Ziel wird streng geprüft, siehe wq_weiter_ziel(). */
+$weiter = wq_weiter_ziel($_POST['weiter'] ?? $_GET['weiter'] ?? '');
+
 if (wq_ist_angemeldet()) {
-    wq_umleiten('dashboard.php');
+    wq_umleiten($weiter !== '' ? $weiter : 'dashboard.php');
 }
 
 $fehler = '';
@@ -39,7 +43,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         !empty($ergebnis['ok']) ? 'erfolgreich' : 'abgewiesen (' . ($ergebnis['fehler'] ?? '') . ')'));
 
     if (!empty($ergebnis['ok'])) {
-        wq_umleiten('dashboard.php');
+        wq_umleiten($weiter !== '' ? $weiter : 'dashboard.php');
     }
     $fehler = (string) $ergebnis['fehler'];
 }
@@ -51,12 +55,18 @@ require __DIR__ . '/kopf.php';
   <img class="anmeldung-logo" src="../wordQUEST_icon.png" alt="" width="64" height="64" />
   <h1>wordQUEST Admincenter</h1>
 
+  <?php if ($weiter !== ''): ?>
+    <p class="meldung hinweis-meldung">Nach der Anmeldung geht es direkt zur Freigabe weiter.</p>
+  <?php endif; ?>
   <?php if ($fehler !== ''): ?>
     <p class="meldung fehler" role="alert"><?= htmlspecialchars($fehler, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></p>
   <?php endif; ?>
 
   <form method="post" autocomplete="on">
     <input type="hidden" name="csrf" value="<?= htmlspecialchars($csrf, ENT_QUOTES, 'UTF-8') ?>" />
+    <?php if ($weiter !== ''): ?>
+      <input type="hidden" name="weiter" value="<?= htmlspecialchars($weiter, ENT_QUOTES, 'UTF-8') ?>" />
+    <?php endif; ?>
     <label for="benutzer">Benutzername</label>
     <input type="text" id="benutzer" name="benutzer" required autofocus autocomplete="username" />
 

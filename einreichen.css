@@ -355,3 +355,6 @@ label.kasten input[type="checkbox"] {
 .knopf.grau:hover { background: #56634f; }
 
 th.zahl, td.zahl { text-align: right; white-space: nowrap; }
+
+/* Zeile unter dem Vorspann eines Einmal-Links: für wen er ausgestellt ist. */
+.vorspann + .hinweis { margin: -8px 0 20px; }

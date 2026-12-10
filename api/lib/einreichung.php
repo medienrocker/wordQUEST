@@ -168,6 +168,8 @@ function wq_einreichung_felder_ergaenzen(PDO $pdo): void
         'kontakt'   => 'TEXT',
         'bemerkung' => 'TEXT',
         'quelle'    => 'TEXT',
+        // Gesetzt, wenn die Liste über einen Einmal-Link kam, siehe einladung.php.
+        'einladung_id' => 'INTEGER',
     ];
     foreach ($neu as $name => $typ) {
         if (!in_array($name, $vorhanden, true)) {

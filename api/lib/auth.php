@@ -197,12 +197,33 @@ function wq_umleiten(string $ziel): void
     exit;
 }
 
-/** Bricht ab, wenn niemand angemeldet ist. */
-function wq_verlange_login(): array
+/**
+ * Prüft ein Rücksprungziel für nach der Anmeldung.
+ *
+ * Angenommen wird ausschließlich die Freigabeseite mit einer Nummer. Ein frei
+ * wählbares Ziel wäre eine offene Weiterleitung: Ein fremder Link könnte über
+ * die echte Anmeldeseite auf eine gefälschte führen.
+ */
+function wq_weiter_ziel($eingabe): string
+{
+    if (is_string($eingabe) && preg_match('/^freigabe\.php\?id=[1-9][0-9]{0,8}$/', $eingabe)) {
+        return $eingabe;
+    }
+    return '';
+}
+
+/**
+ * Bricht ab, wenn niemand angemeldet ist.
+ *
+ * Mit $weiter kommt man nach der Anmeldung dort wieder an, wo man hinwollte.
+ * Gebraucht wird das für den Knopf in der Benachrichtigung auf dem Handy.
+ */
+function wq_verlange_login(string $weiter = ''): array
 {
     $admin = wq_aktueller_admin();
     if (!$admin) {
-        wq_umleiten('index.php');
+        $weiter = wq_weiter_ziel($weiter);
+        wq_umleiten('index.php' . ($weiter !== '' ? '?weiter=' . rawurlencode($weiter) : ''));
     }
     return $admin;
 }

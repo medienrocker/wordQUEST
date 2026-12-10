@@ -215,7 +215,7 @@ function wq_smtp_senden(array $smtp, string $betreff, string $text): array
  *
  * @return array{ok: bool, fehler?: string}
  */
-function wq_einreichung_melden(int $id, string $titel, int $anzahl, int $offen): array
+function wq_einreichung_melden(int $id, string $titel, int $anzahl, int $offen, string $kennung = ''): array
 {
     $smtp = wq_smtp_einstellungen();
     if ($smtp === null) {
@@ -227,6 +227,8 @@ function wq_einreichung_melden(int $id, string $titel, int $anzahl, int $offen):
           . 'Nummer:  ' . $id . "\n"
           . 'Titel:   ' . $titel . "\n"
           . 'Umfang:  ' . $anzahl . ' Wörter' . "\n"
+          // Nur die Kennung des Einmal-Links, nie die Adresse der Lehrkraft.
+          . ($kennung !== '' ? 'Link:    Einmal-Link ' . wq_kopfzeile_sicher($kennung) . "\n" : '')
           . 'Offen:   ' . $offen . ($offen === 1 ? ' Einreichung' : ' Einreichungen') . "\n\n"
           . 'Zum Ansehen und Freigeben im Admincenter unter Wortlisten anmelden.' . "\n\n"
           . 'Diese Nachricht wurde automatisch erzeugt. Eine Antwort darauf liest niemand.' . "\n";

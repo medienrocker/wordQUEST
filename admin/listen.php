@@ -17,6 +17,7 @@ require __DIR__ . '/../api/lib/auth.php';
 require __DIR__ . '/../api/lib/wortlisten.php';
 require __DIR__ . '/../api/lib/import.php';
 require __DIR__ . '/../api/lib/einreichung.php';
+require __DIR__ . '/../api/lib/einladung.php';
 require __DIR__ . '/../api/lib/archiv.php';
 
 $admin = wq_verlange_login();
@@ -262,6 +263,13 @@ require __DIR__ . '/kopf.php';
   $hatBegleitung = ($vorschau['absender'] ?? '') !== '' || ($vorschau['kontakt'] ?? '') !== ''
                 || ($vorschau['bemerkung'] ?? '') !== '';
   ?>
+  <?php $vorschauEinladung = !empty($vorschau['einladung_id']) ? wq_einladung_holen($pdo, (int) $vorschau['einladung_id']) : null; ?>
+  <?php if ($vorschauEinladung): ?>
+    <p class="hinweis">
+      Kam über den Einmal-Link <code><?= wq_h((string) $vorschauEinladung['kennung']) ?></code>,
+      ausgestellt für <?= wq_h((string) $vorschauEinladung['email']) ?>.
+    </p>
+  <?php endif; ?>
   <?php if ($hatBegleitung): ?>
     <dl class="begleitung">
       <?php if (($vorschau['absender'] ?? '') !== ''): ?>
@@ -312,7 +320,10 @@ require __DIR__ . '/kopf.php';
           <td><?= (int) $e['id'] ?></td>
           <td><strong><?= wq_h((string) ($e['titel'] ?? 'ohne Titel')) ?></strong></td>
           <td class="zahl"><?= (int) $e['anzahl_woerter'] ?></td>
-          <td><?= wq_h((string) ($e['absender'] ?? '')) ?: '<span class="leer">anonym</span>' ?></td>
+          <td>
+            <?= wq_h((string) ($e['absender'] ?? '')) ?: (!empty($e['einladung_id']) ? wq_h((string) ($e['kontakt'] ?? '')) : '<span class="leer">anonym</span>') ?>
+            <?php if (!empty($e['einladung_id'])): ?><br /><span class="leer">über Einmal-Link</span><?php endif; ?>
+          </td>
           <td><?= wq_h((string) $e['eingereicht_am']) ?></td>
           <td class="aktionen">
             <a class="klein-link" href="?ansehen=<?= (int) $e['id'] ?>">ansehen</a>

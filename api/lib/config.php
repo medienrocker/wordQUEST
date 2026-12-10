@@ -31,4 +31,11 @@ return [
        offene Einreichungen unabhängig davon. Zugangsdaten gehören in
        `config.local.php`, nie hierher, siehe mail.php. */
     'smtp'            => null,
+
+    /* Feste Adresse des Auftritts, ohne Schrägstrich am Ende. Aus ihr werden
+       die Einmal-Links für Lehrkräfte und der Knopf in der Benachrichtigung
+       gebaut. Bewusst nicht aus der Anfrage abgeleitet: Der Host-Kopf einer
+       Anfrage lässt sich fälschen, und dann zeigte ein verschickter Link auf
+       einen fremden Server. */
+    'basis_url'       => 'https://wordquest.bildungssprit.de',
 ];

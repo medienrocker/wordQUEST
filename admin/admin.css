@@ -291,7 +291,7 @@ a.klein-link:focus-visible {
 
 label { display: block; font-weight: 600; margin: 14px 0 5px; font-size: .92rem; }
 
-input[type="text"], textarea {
+input[type="text"], input[type="email"], textarea {
     width: 100%;
     max-width: 520px;
     font: inherit;
@@ -302,7 +302,7 @@ input[type="text"], textarea {
 
 textarea { max-width: 100%; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .9rem; }
 
-input[type="text"]:focus-visible, textarea:focus-visible {
+input[type="text"]:focus-visible, input[type="email"]:focus-visible, textarea:focus-visible {
     outline: 3px solid var(--gruen);
     outline-offset: 1px;
 }
@@ -482,3 +482,56 @@ button.klein.gefaehrlich:hover { background: var(--rot); color: #fff; }
 .sprachwahl { margin-bottom: 4px; }
 .sprachwahl label { margin: 0; }
 .wortliste input[dir="rtl"] { text-align: right; font-size: 1rem; }
+
+/* ─── Einladungen ─── */
+/* Der frisch ausgestellte Link. Volle Breite und Festbreitenschrift, damit er
+   sich am Stück markieren und kopieren lässt. */
+input.schluessel {
+    max-width: 100%;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: .88rem;
+    background: var(--grund);
+    user-select: all;
+}
+
+.karte.neu-karte { border: 2px solid var(--gruen); }
+
+a.btn.schmal { text-decoration: none; margin-top: 0; }
+a.btn:focus-visible { outline: 3px solid var(--dunkel); outline-offset: 2px; }
+
+/* Stand einer Einladung. Der Text trägt die Aussage, die Farbe hilft nur
+   beim Überfliegen. */
+.stand {
+    display: inline-block;
+    padding: 2px 9px;
+    border-radius: 999px;
+    border: 1px solid var(--linie);
+    background: var(--grund);
+    font-size: .8rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+.stand-offen { background: #e8f5e9; border-color: #a5d6a7; color: #1b5e20; }
+.stand-genutzt { background: #e3f2fd; border-color: #90caf9; color: #0d47a1; }
+.stand-gesperrt, .stand-widerrufen { background: #fdeaea; border-color: #f2b8b8; color: var(--rot); }
+.stand-abgelaufen { color: #55635a; }
+
+/* ─── Freigabe auf dem Handy ─── */
+.freigabe-knoepfe {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 10px;
+    margin-top: 6px;
+}
+.freigabe-knoepfe form { margin: 0; }
+.freigabe-knoepfe .btn { margin-top: 0; min-height: 52px; font-size: 1.05rem; }
+.btn.zweitrangig {
+    background: var(--karte);
+    color: var(--dunkel);
+    border: 2px solid var(--linie);
+}
+.btn.zweitrangig:hover { background: var(--grund); }
+
+@media (max-width: 640px) {
+    .kopf nav { flex-wrap: wrap; gap: 6px 14px; }
+}
